@@ -58,5 +58,5 @@ uv run python bench\benchmark.py --model current_x_asr
 ## See Also
 
 - [项目全景](../overview.md) — 当前生产模型与资源边界。
-- [Static Paraformer contract](../contracts/static-paraformer-pseudo-streaming-contract.md) — 被 1.3.0 取代的单模型迁移与验收标准（历史）。
+- [Static Paraformer contract](../contracts/static-paraformer-pseudo-streaming-contract.md) — 被 1.3.1 取代的单模型迁移与验收标准（历史）。
 - [ASR benchmark contract](../contracts/asr-benchmark-contract.md) — 固定语料和评分口径。
