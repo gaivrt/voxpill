@@ -177,3 +177,7 @@ Windows 进程启动时显式关闭 execution-speed throttling，避免后台自
 ## [2026-08-23 15:35] review | 静音 hallucination gate PASS
 
 独立复审确认持续轻声、leading silence、稳态噪声与原生 VAD 打包 blocker 均关闭；60 tests、staging/installed gate smoke、最终 EXE/portable/setup hashes 与 1.0.2 重装验收全部通过。
+
+## [2026-11-28 19:15] ingest | 生产模型由 static Paraformer 换为 X-ASR transducer（1.3.0）
+
+同语料对比八个模型后，生产改用自带标点的 INT8 X-ASR Zipformer transducer 并移除 CT-Transformer；重写 operations/asr-benchmark.md，更新 overview、runtime-pipeline、index 与 SCHEMA 的模型描述。

@@ -1,13 +1,17 @@
 from __future__ import annotations
 
+import tempfile
 import threading
 import time
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
 
 from asr import (
+    ASR_MODEL_FILES,
+    load_asr,
     adaptive_preview_interval,
     advance_preview_deadline,
     BoundedPcmBuffer,
@@ -16,7 +20,25 @@ from asr import (
     RecognitionPriorityGate,
     has_acoustic_activity,
     run_pseudo_streaming_preview,
+    tidy_transcript,
 )
+
+
+class LoadAsrTest(unittest.TestCase):
+    def test_missing_model_files_are_reported_before_loading(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(FileNotFoundError) as raised:
+                load_asr(Path(tmp), say=lambda *_: None)
+        for name in ASR_MODEL_FILES:
+            self.assertIn(name, str(raised.exception))
+
+
+class TidyTranscriptTest(unittest.TestCase):
+    def test_removes_space_after_fullwidth_punctuation_only(self):
+        self.assertEqual(
+            tidy_transcript("变化， The app works. Otherwise 好的。 "),
+            "变化，The app works. Otherwise 好的。",
+        )
 
 
 class OfflineAsrTest(unittest.TestCase):
@@ -39,20 +61,19 @@ class OfflineAsrTest(unittest.TestCase):
         self.assertEqual(len(loads), 1)
         self.assertEqual(recognize.call_count, 2)
 
-    def test_timing_separates_gate_decode_punctuation_and_total(self):
+    def test_timing_separates_gate_decode_and_total(self):
         engine = OfflineAsr(loader=lambda *_: object())
         timings = []
 
         with (
             patch("asr.time.perf_counter", side_effect=[10.0, 10.2, 10.8]),
-            patch("asr.transcribe_timed", return_value=("ok", 0.5, 0.01)),
+            patch("asr.transcribe_timed", return_value=("ok", 0.5)),
         ):
             self.assertEqual(engine.recognize(b"pcm", on_timing=timings.append), "ok")
 
         self.assertEqual(len(timings), 1)
         self.assertAlmostEqual(timings[0].gate_seconds, 0.2)
         self.assertEqual(timings[0].decode_seconds, 0.5)
-        self.assertEqual(timings[0].punctuation_seconds, 0.01)
         self.assertAlmostEqual(timings[0].total_seconds, 0.8)
 
     def test_one_pipeline_serializes_parallel_recognition(self):

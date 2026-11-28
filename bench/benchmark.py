@@ -33,6 +33,51 @@ DEFAULT_CORPUS = BENCH_DIR / "corpus" / "audio"
 DEFAULT_RESULTS = BENCH_DIR / "results"
 
 
+# kind -> (sherpa_onnx.OfflineRecognizer factory, {factory argument: spec key})
+RECOGNIZER_KINDS: dict[str, tuple[str, dict[str, str]]] = {
+    "offline_paraformer": (
+        "from_paraformer",
+        {"paraformer": "model", "tokens": "tokens"},
+    ),
+    "sense_voice": ("from_sense_voice", {"model": "model", "tokens": "tokens"}),
+    "fire_red_asr_ctc": (
+        "from_fire_red_asr_ctc",
+        {"model": "model", "tokens": "tokens"},
+    ),
+    "fire_red_asr": (
+        "from_fire_red_asr",
+        {"encoder": "encoder", "decoder": "decoder", "tokens": "tokens"},
+    ),
+    "transducer": (
+        "from_transducer",
+        {
+            "encoder": "encoder",
+            "decoder": "decoder",
+            "joiner": "joiner",
+            "tokens": "tokens",
+        },
+    ),
+    "funasr_nano": (
+        "from_funasr_nano",
+        {
+            "encoder_adaptor": "encoder_adaptor",
+            "llm": "llm",
+            "embedding": "embedding",
+            "tokenizer": "tokenizer",
+        },
+    ),
+    "qwen3_asr": (
+        "from_qwen3_asr",
+        {
+            "conv_frontend": "conv_frontend",
+            "encoder": "encoder",
+            "decoder": "decoder",
+            "tokenizer": "tokenizer",
+        },
+    ),
+}
+
+
 def load_models() -> dict[str, dict]:
     return tomllib.loads(MODEL_CONFIG.read_text(encoding="utf-8"))["models"]
 
@@ -43,6 +88,7 @@ def resolve_model_paths(spec: dict) -> dict:
         "model",
         "tokens",
         *spec.get("required", []),
+        *RECOGNIZER_KINDS.get(spec.get("kind"), ("", {}))[1].values(),
     }
     for key in path_keys:
         if key in resolved:
@@ -51,12 +97,10 @@ def resolve_model_paths(spec: dict) -> dict:
 
 
 def validate_model_files(model_id: str, spec: dict) -> None:
-    keys = {
-        "offline_paraformer": ("model", "tokens"),
-    }.get(spec["kind"])
-    if keys is None:
+    if spec["kind"] not in RECOGNIZER_KINDS:
         raise ValueError(f"{model_id}: unsupported kind {spec['kind']}")
-    missing = [spec[key] for key in keys if not Path(spec[key]).is_file()]
+    keys = {*RECOGNIZER_KINDS[spec["kind"]][1].values(), *spec.get("required", [])}
+    missing = sorted(spec[key] for key in keys if not Path(spec[key]).exists())
     if missing:
         raise FileNotFoundError(f"{model_id}: missing model files: {missing}")
 
@@ -110,11 +154,13 @@ def load_recognizer(spec: dict, threads_override: int | None):
     import sherpa_onnx
 
     threads = threads_override or int(spec.get("threads", 2))
-    if kind == "offline_paraformer":
-        return sherpa_onnx.OfflineRecognizer.from_paraformer(
-            paraformer=spec["model"], tokens=spec["tokens"], num_threads=threads
-        )
-    raise ValueError(f"Unsupported model kind: {kind}")
+    if kind not in RECOGNIZER_KINDS:
+        raise ValueError(f"Unsupported model kind: {kind}")
+    factory, arguments = RECOGNIZER_KINDS[kind]
+    return getattr(sherpa_onnx.OfflineRecognizer, factory)(
+        **{name: spec[key] for name, key in arguments.items()},
+        num_threads=threads,
+    )
 
 
 def decode_offline(recognizer, samples: np.ndarray, sample_rate: int) -> dict:

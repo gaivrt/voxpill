@@ -1,21 +1,21 @@
 ---
 title: VoxPill 项目全景
 type: overview
-updated: 2026-08-10 21:31
+updated: 2026-11-28 19:15
 ---
 
 # VoxPill 项目全景
 
 ## 定位
 
-VoxPill 是常驻 Windows 的 CPU-only 离线语音输入工具。用户按住可配置单键时，应用保存目标窗口，由唯一的 static INT8 Paraformer 以 1–2 秒自适应节奏重识别累积音频，并在当前显示器底部中央的无焦点自动明暗 pill 中逐字预览；松开后同一模型识别完整录音，再恢复目标窗口并一次写入。音频不离开本机，不依赖独立 GPU、CUDA、Torch 或外部模型 runtime。
+VoxPill 是常驻 Windows 的 CPU-only 离线语音输入工具。用户按住可配置单键时，应用保存目标窗口，由唯一的 static INT8 X-ASR Zipformer transducer 以 1–2 秒自适应节奏重识别累积音频，并在当前显示器底部中央的无焦点自动明暗 pill 中逐字预览；松开后同一模型识别完整录音，再恢复目标窗口并一次写入。音频不离开本机，不依赖独立 GPU、CUDA、Torch 或外部模型 runtime。
 
 ## 用户链路
 
 ```text
 按住右 Ctrl
   → 保存 foreground HWND 并录制 16 kHz mono PCM16
-  → static Paraformer 定时重识别累积 PCM
+  → static X-ASR 定时重识别累积 PCM
   → 无焦点 pill 显示 preview
   → 松开后停止 preview 调度与发布
   → 同一模型以 final 优先级识别完整录音
@@ -32,12 +32,12 @@ VoxPill 是常驻 Windows 的 CPU-only 离线语音输入工具。用户按住�
 |------|------|
 | `main.py` | 单实例、配置、目标 HWND、热键轮询、录音、preview/final 调度、注入和退出清理 |
 | `hotkey.py` | 60 ms 稳定窗口与点击后 120 ms mouse guard |
-| `asr.py` | eager static Paraformer/punctuation、bounded PCM、single-model priority gate 和伪流式 preview |
+| `asr.py` | eager static X-ASR transducer、bounded PCM、single-model priority gate 和伪流式 preview |
 | `overlay.py` | 独立 Win32 UI thread 与 60 Hz per-pixel-alpha pill |
 | `inject.py` | Win32 Unicode 输入和剪贴板粘贴 |
 | `tray.py` | 托盘图标与 Windows 明暗主题 |
 | `config.toml` | 热键、注入、最短录音、preview cadence、PCM 上限和音频设备 |
-| `models/` | static Paraformer、CT-Transformer 标点与 token |
+| `models/` | 自带标点与大小写的 X-ASR transducer（encoder/decoder/joiner）与 token |
 
 ## 运行模型
 
@@ -47,13 +47,13 @@ VoxPill 是常驻 Windows 的 CPU-only 离线语音输入工具。用户按住�
 
 ## 模型与依赖
 
-static Paraformer 与 CT-Transformer 由固定版本 `sherpa-onnx` 在 CPU 上运行。2026-08-10 固定 Windows baseline 为 CER 10.60%、WER 20.83%、MER 28.79%、corpus RTF 0.035、约 1.16 秒加载和约 363 MiB peak working set；hypothesis 与历史同模型 run 逐条完全一致。已退役的 GPU 模型、Torch runtime 与 true-streaming Paraformer 权重不属于当前项目资产。
+X-ASR transducer 由固定版本 `sherpa-onnx` 在 CPU 上运行，模型自身输出标点与英文大小写，不再加载独立标点模型。2026-11-28 Windows 同语料指标为 CER 10.60%、WER 11.11%、MER 10.61%、corpus RTF 0.025、约 2.9 秒加载和约 454 MiB peak working set；被替换的 static Paraformer 为 CER 10.60%、WER 20.83%、MER 28.79%、RTF 0.042。已退役的 GPU 模型、Torch runtime、true-streaming Paraformer 与 CT-Transformer 标点不属于当前生产资产。
 
 完整 Windows App 在 14 次成功麦克风 session 后稳定在约 500.3 MiB working set，低于 512 MiB steady-state 上限；没有强制 trim working set，也没有 VoxPill GPU compute process。未按 session 逐次取样，因此不声称具体增长拐点。
 
 ## 配置与交付
 
-preview 默认每 1.0 秒调度、至少需要 0.8 秒音频，30 秒后停止 preview；完整 PCM 最多保留 120 秒。PyInstaller onedir/windowed 构建直接包含 static Paraformer、punctuation、配置和 sherpa-onnx，无外部运行环境。
+preview 默认每 1.0 秒调度、至少需要 0.8 秒音频，30 秒后停止 preview；完整 PCM 最多保留 120 秒。PyInstaller onedir/windowed 构建直接包含 X-ASR 模型、配置和 sherpa-onnx，无外部运行环境。
 
 ## 当前工程状态
 

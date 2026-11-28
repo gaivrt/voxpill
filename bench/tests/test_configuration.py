@@ -6,6 +6,7 @@ from pathlib import Path
 
 from bench.benchmark import (
     PROMPTS,
+    RECOGNIZER_KINDS,
     load_models,
     peak_working_set_mb,
     resolve_model_paths,
@@ -21,14 +22,31 @@ class ConfigurationTest(unittest.TestCase):
 
     def test_expected_model_matrix(self):
         models = load_models()
-        self.assertEqual(set(models), {"current_paraformer"})
-        self.assertFalse(models["current_paraformer"]["true_streaming"])
+        self.assertEqual(
+            set(models),
+            {
+                "current_x_asr",
+                "paraformer",
+                "sense_voice",
+                "funasr_nano_ctc",
+                "fire_red_asr2_ctc",
+                "fire_red_asr2_aed",
+                "funasr_nano",
+                "qwen3_asr",
+                "x_asr",
+            },
+        )
+        for spec in models.values():
+            self.assertFalse(spec["true_streaming"])
+            self.assertIn(spec["kind"], RECOGNIZER_KINDS)
+            for key in RECOGNIZER_KINDS[spec["kind"]][1].values():
+                self.assertIn(key, spec)
 
     def test_current_model_files_exist(self):
-        spec = resolve_model_paths(load_models()["current_paraformer"])
+        spec = resolve_model_paths(load_models()["current_x_asr"])
         if not self._assets_available(spec):
             self.skipTest("baseline model assets are not downloaded")
-        validate_model_files("current_paraformer", spec)
+        validate_model_files("current_x_asr", spec)
 
     def test_all_downloaded_model_files_exist(self):
         for model_id, raw_spec in load_models().items():

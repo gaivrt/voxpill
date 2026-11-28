@@ -18,10 +18,10 @@ if (-not (Test-Path -LiteralPath $Uv -PathType Leaf)) {
     throw "uv.exe not found at $Uv"
 }
 foreach ($RequiredFile in @(
-    "models\asr\model.int8.onnx",
-    "models\asr\tokens.txt",
-    "models\punctuation\model.int8.onnx",
-    "models\punctuation\tokens.json"
+    "models\asr\encoder-epoch-99-avg-1.int8.onnx",
+    "models\asr\decoder-epoch-99-avg-1.onnx",
+    "models\asr\joiner-epoch-99-avg-1.int8.onnx",
+    "models\asr\tokens.txt"
 )) {
     if (-not (Test-Path -LiteralPath (Join-Path $ProjectRoot $RequiredFile) -PathType Leaf)) {
         throw "Missing release asset: $RequiredFile"

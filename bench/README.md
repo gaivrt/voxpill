@@ -1,6 +1,6 @@
 # ASR Benchmark
 
-The benchmark measures the current static Paraformer on the fixed 12-utterance
+The benchmark compares the production X-ASR transducer and candidate models on the fixed 12-utterance
 personal corpus. Each run records Chinese CER, English WER, mixed MER, load time,
 RTF, and peak process working set.
 
@@ -17,8 +17,8 @@ files are skipped unless `--redo` is passed.
 ## Download models
 
 ```powershell
-uv run python bench\download_models.py current_paraformer punctuation
-uv run python bench\smoke_models.py current_paraformer
+uv run python bench\download_models.py current_x_asr
+uv run python bench\smoke_models.py current_x_asr
 ```
 
 `models.toml` fixes the source and minimal INT8 file set. The downloader records
@@ -27,7 +27,7 @@ file sizes, source URLs, and SHA-256 receipts in ignored local runtime state.
 ## Run
 
 ```powershell
-uv run python bench\benchmark.py --model current_paraformer
+uv run python bench\benchmark.py --model current_x_asr
 ```
 
 Each run writes an ignored `bench/results/YYYYMMDD-HHMMSS/` directory with a

@@ -4,6 +4,7 @@ import tomllib
 import unittest
 from pathlib import Path
 
+from asr import ASR_MODEL_FILES
 from hotkey import HotkeyGate
 from overlay import (
     adaptive_layout,
@@ -99,7 +100,7 @@ class StreamingRuntimeTest(unittest.TestCase):
         self.assertEqual(config["recognition"]["activity_rms_floor"], 50.0)
         self.assertEqual(config["recognition"]["activity_min_seconds"], 0.12)
         self.assertEqual(config["recognition"]["activity_vad_mode"], 2)
-        for name in ("model.int8.onnx", "tokens.txt"):
+        for name in ASR_MODEL_FILES:
             self.assertTrue((ROOT / "models" / "asr" / name).is_file())
 
     def test_production_runtime_and_portable_exclude_streaming_paraformer(self):

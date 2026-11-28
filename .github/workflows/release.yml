@@ -26,7 +26,7 @@ jobs:
         if: runner.os == 'macOS'
         run: uv run python main.py --smoke-overlay build/overlay-smoke/source dark
       - name: Download release models
-        run: uv run python bench/download_models.py --origin current_paraformer punctuation
+        run: uv run python bench/download_models.py --origin current_x_asr
       - name: Unit tests
         run: uv run python -m unittest discover -s bench/tests
       - name: Windows build

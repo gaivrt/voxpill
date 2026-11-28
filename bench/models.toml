@@ -1,24 +1,138 @@
-[models.current_paraformer]
-label = "Current offline Paraformer (baseline)"
+[models.current_x_asr]
+label = "X-ASR Zipformer transducer + punct 2026-06-03 (production)"
+kind = "transducer"
+true_streaming = false
+threads = 2
+source_page = "https://huggingface.co/csukuangfj2/sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03"
+download_base = "https://huggingface.co/csukuangfj2/sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03/resolve/main"
+download_mirror_base = "https://hf-mirror.com/csukuangfj2/sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03/resolve/main"
+download_dir = "models/asr"
+download_files = ["encoder-epoch-99-avg-1.int8.onnx", "decoder-epoch-99-avg-1.onnx", "joiner-epoch-99-avg-1.int8.onnx", "tokens.txt"]
+encoder = "models/asr/encoder-epoch-99-avg-1.int8.onnx"
+decoder = "models/asr/decoder-epoch-99-avg-1.onnx"
+joiner = "models/asr/joiner-epoch-99-avg-1.int8.onnx"
+tokens = "models/asr/tokens.txt"
+required = ["encoder", "decoder", "joiner", "tokens"]
+
+[models.paraformer]
+label = "Offline Paraformer 2023-09-14 (previous production)"
 kind = "offline_paraformer"
 true_streaming = false
 threads = 2
 source_page = "https://huggingface.co/csukuangfj/sherpa-onnx-paraformer-zh-2023-09-14"
 download_base = "https://huggingface.co/csukuangfj/sherpa-onnx-paraformer-zh-2023-09-14/resolve/main"
 download_mirror_base = "https://hf-mirror.com/csukuangfj/sherpa-onnx-paraformer-zh-2023-09-14/resolve/main"
-download_dir = "models/asr"
+download_dir = "bench/model_cache/paraformer-zh-2023-09-14"
 download_files = ["model.int8.onnx", "tokens.txt"]
-model = "models/asr/model.int8.onnx"
-tokens = "models/asr/tokens.txt"
+model = "bench/model_cache/paraformer-zh-2023-09-14/model.int8.onnx"
+tokens = "bench/model_cache/paraformer-zh-2023-09-14/tokens.txt"
 required = ["model", "tokens"]
 
-[assets.punctuation]
-label = "CT-Transformer bilingual punctuation"
-source_page = "https://huggingface.co/ranger810/sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8"
-download_base = "https://huggingface.co/ranger810/sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8/resolve/main"
-download_mirror_base = "https://hf-mirror.com/ranger810/sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8/resolve/main"
-download_dir = "models/punctuation"
-download_files = ["model.int8.onnx", "tokens.json"]
-model = "models/punctuation/model.int8.onnx"
-tokens = "models/punctuation/tokens.json"
+# Candidates below are benchmark-only; production loads current_x_asr.
+
+[models.sense_voice]
+label = "SenseVoice Small 2025-09-09"
+kind = "sense_voice"
+true_streaming = false
+threads = 2
+source_page = "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09"
+download_base = "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09/resolve/main"
+download_mirror_base = "https://hf-mirror.com/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09/resolve/main"
+download_dir = "bench/model_cache/sense-voice-int8-2025-09-09"
+download_files = ["model.int8.onnx", "tokens.txt"]
+model = "bench/model_cache/sense-voice-int8-2025-09-09/model.int8.onnx"
+tokens = "bench/model_cache/sense-voice-int8-2025-09-09/tokens.txt"
 required = ["model", "tokens"]
+
+[models.funasr_nano_ctc]
+label = "Fun-ASR-Nano CTC encoder 2025-12-17"
+kind = "sense_voice"
+true_streaming = false
+threads = 2
+source_page = "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-funasr-nano-int8-2025-12-17"
+download_base = "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-funasr-nano-int8-2025-12-17/resolve/main"
+download_mirror_base = "https://hf-mirror.com/csukuangfj/sherpa-onnx-sense-voice-funasr-nano-int8-2025-12-17/resolve/main"
+download_dir = "bench/model_cache/sense-voice-funasr-nano-int8-2025-12-17"
+download_files = ["model.int8.onnx", "tokens.txt"]
+model = "bench/model_cache/sense-voice-funasr-nano-int8-2025-12-17/model.int8.onnx"
+tokens = "bench/model_cache/sense-voice-funasr-nano-int8-2025-12-17/tokens.txt"
+required = ["model", "tokens"]
+
+[models.fire_red_asr2_ctc]
+label = "FireRedASR2 CTC 2026-02-25"
+kind = "fire_red_asr_ctc"
+true_streaming = false
+threads = 2
+source_page = "https://huggingface.co/csukuangfj2/sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25"
+download_base = "https://huggingface.co/csukuangfj2/sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25/resolve/main"
+download_mirror_base = "https://hf-mirror.com/csukuangfj2/sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25/resolve/main"
+download_dir = "bench/model_cache/fire-red-asr2-ctc-int8-2026-02-25"
+download_files = ["model.int8.onnx", "tokens.txt"]
+model = "bench/model_cache/fire-red-asr2-ctc-int8-2026-02-25/model.int8.onnx"
+tokens = "bench/model_cache/fire-red-asr2-ctc-int8-2026-02-25/tokens.txt"
+required = ["model", "tokens"]
+
+[models.fire_red_asr2_aed]
+label = "FireRedASR2 AED 2026-02-26"
+kind = "fire_red_asr"
+true_streaming = false
+threads = 2
+source_page = "https://huggingface.co/csukuangfj2/sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26"
+download_base = "https://huggingface.co/csukuangfj2/sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26/resolve/main"
+download_mirror_base = "https://hf-mirror.com/csukuangfj2/sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26/resolve/main"
+download_dir = "bench/model_cache/fire-red-asr2-int8-2026-02-26"
+download_files = ["encoder.int8.onnx", "decoder.int8.onnx", "tokens.txt"]
+encoder = "bench/model_cache/fire-red-asr2-int8-2026-02-26/encoder.int8.onnx"
+decoder = "bench/model_cache/fire-red-asr2-int8-2026-02-26/decoder.int8.onnx"
+tokens = "bench/model_cache/fire-red-asr2-int8-2026-02-26/tokens.txt"
+required = ["encoder", "decoder", "tokens"]
+
+[models.funasr_nano]
+label = "Fun-ASR-Nano LLM 2025-12-30"
+kind = "funasr_nano"
+true_streaming = false
+threads = 2
+source_page = "https://huggingface.co/csukuangfj/sherpa-onnx-funasr-nano-int8-2025-12-30"
+download_base = "https://huggingface.co/csukuangfj/sherpa-onnx-funasr-nano-int8-2025-12-30/resolve/main"
+download_mirror_base = "https://hf-mirror.com/csukuangfj/sherpa-onnx-funasr-nano-int8-2025-12-30/resolve/main"
+download_dir = "bench/model_cache/funasr-nano-int8-2025-12-30"
+download_files = ["encoder_adaptor.int8.onnx", "llm.int8.onnx", "embedding.int8.onnx", "Qwen3-0.6B/vocab.json", "Qwen3-0.6B/merges.txt", "Qwen3-0.6B/tokenizer.json"]
+encoder_adaptor = "bench/model_cache/funasr-nano-int8-2025-12-30/encoder_adaptor.int8.onnx"
+llm = "bench/model_cache/funasr-nano-int8-2025-12-30/llm.int8.onnx"
+embedding = "bench/model_cache/funasr-nano-int8-2025-12-30/embedding.int8.onnx"
+tokenizer_vocab = "bench/model_cache/funasr-nano-int8-2025-12-30/Qwen3-0.6B/vocab.json"
+tokenizer = "bench/model_cache/funasr-nano-int8-2025-12-30/Qwen3-0.6B"
+required = ["encoder_adaptor", "llm", "embedding", "tokenizer_vocab"]
+
+[models.qwen3_asr]
+label = "Qwen3-ASR 0.6B 2026-03-25"
+kind = "qwen3_asr"
+true_streaming = false
+threads = 2
+source_page = "https://huggingface.co/csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"
+download_base = "https://huggingface.co/csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/resolve/main"
+download_mirror_base = "https://hf-mirror.com/csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/resolve/main"
+download_dir = "bench/model_cache/qwen3-asr-0.6B-int8-2026-03-25"
+download_files = ["conv_frontend.onnx", "encoder.int8.onnx", "decoder.int8.onnx", "tokenizer/vocab.json", "tokenizer/merges.txt", "tokenizer/tokenizer_config.json"]
+conv_frontend = "bench/model_cache/qwen3-asr-0.6B-int8-2026-03-25/conv_frontend.onnx"
+encoder = "bench/model_cache/qwen3-asr-0.6B-int8-2026-03-25/encoder.int8.onnx"
+decoder = "bench/model_cache/qwen3-asr-0.6B-int8-2026-03-25/decoder.int8.onnx"
+tokenizer_vocab = "bench/model_cache/qwen3-asr-0.6B-int8-2026-03-25/tokenizer/vocab.json"
+tokenizer = "bench/model_cache/qwen3-asr-0.6B-int8-2026-03-25/tokenizer"
+required = ["conv_frontend", "encoder", "decoder", "tokenizer_vocab"]
+
+[models.x_asr]
+label = "X-ASR Zipformer transducer 2026-06-03"
+kind = "transducer"
+true_streaming = false
+threads = 2
+source_page = "https://huggingface.co/csukuangfj2/sherpa-onnx-x-asr-zipformer-transducer-zh-en-int8-2026-06-03"
+download_base = "https://huggingface.co/csukuangfj2/sherpa-onnx-x-asr-zipformer-transducer-zh-en-int8-2026-06-03/resolve/main"
+download_mirror_base = "https://hf-mirror.com/csukuangfj2/sherpa-onnx-x-asr-zipformer-transducer-zh-en-int8-2026-06-03/resolve/main"
+download_dir = "bench/model_cache/x-asr-zh-en-int8-2026-06-03"
+download_files = ["encoder-epoch-99-avg-1.int8.onnx", "decoder-epoch-99-avg-1.onnx", "joiner-epoch-99-avg-1.int8.onnx", "tokens.txt"]
+encoder = "bench/model_cache/x-asr-zh-en-int8-2026-06-03/encoder-epoch-99-avg-1.int8.onnx"
+decoder = "bench/model_cache/x-asr-zh-en-int8-2026-06-03/decoder-epoch-99-avg-1.onnx"
+joiner = "bench/model_cache/x-asr-zh-en-int8-2026-06-03/joiner-epoch-99-avg-1.int8.onnx"
+tokens = "bench/model_cache/x-asr-zh-en-int8-2026-06-03/tokens.txt"
+required = ["encoder", "decoder", "joiner", "tokens"]

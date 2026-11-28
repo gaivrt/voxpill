@@ -21,10 +21,10 @@ preview without stealing focus.
 
 ## Highlights
 
-- **CPU-only recognition** — one static INT8 Paraformer pipeline; no discrete GPU, CUDA, or Torch.
+- **CPU-only recognition** — one static INT8 X-ASR Zipformer transducer; no discrete GPU, CUDA, or Torch.
 - **Offline by design** — audio never leaves your computer.
 - **Pseudo-streaming preview** — accumulated audio is adaptively re-decoded while you speak, then each new hypothesis is revealed character by character.
-- **One-model consistency** — preview and final use the same recognizer and punctuation model.
+- **One-model consistency** — preview and final use the same self-punctuating recognizer.
 - **Type anywhere** — chat boxes, documents, browsers, editors, and other Windows apps.
 - **Focus-safe commit** — the final text returns to the window active when recording began.
 - **Floating subtitles on every supported desktop** — no focus stealing, mouse click-through, light/dark themes. Windows retains its native per-pixel animated overlay.
@@ -37,7 +37,7 @@ preview without stealing focus.
 
 ## Quick start
 
-### macOS / Linux preview (1.2.1)
+### macOS / Linux preview (1.3.0)
 
 Download the matching archive from [GitHub Releases](https://github.com/gaivrt/voxpill/releases).
 macOS builds target Apple Silicon (macOS 14+) and Intel (macOS 15+); Linux builds target x86_64, glibc 2.35+ and X11.
@@ -75,7 +75,7 @@ From source (Python 3.11+ with Tk installed):
 
 ```sh
 uv sync
-uv run python bench/download_models.py --origin current_paraformer punctuation
+uv run python bench/download_models.py --origin current_x_asr
 uv run python main.py
 # Build a native package on the target OS:
 uv run python scripts/build_release.py
@@ -92,12 +92,12 @@ cd voxpill
 
 $env:UV_PROJECT_ENVIRONMENT = ".venv-win"
 uv sync
-uv run python bench\download_models.py current_paraformer punctuation
+uv run python bench\download_models.py current_x_asr
 uv run python -u main.py
 ```
 
 After setup, `start-voicekey.bat` provides a convenient launcher. The model
-download is roughly 320 MiB; weights are intentionally not stored in Git.
+download is roughly 170 MiB; weights are intentionally not stored in Git.
 
 ## Start with Windows
 
@@ -181,8 +181,7 @@ and F1–F12.
 
 | Component | Purpose | Approx. size |
 |---|---|---:|
-| Static INT8 Paraformer | Chinese/English preview and final | 232 MiB |
-| INT8 CT-Transformer | Chinese/English punctuation | 72 MiB |
+| INT8 X-ASR Zipformer transducer | Chinese/English preview and final with punctuation and casing | 168 MiB |
 
 Sources, exact sizes, and SHA-256 values are documented in
 [`models/README.md`](models/README.md). The downloader prefers the configured
@@ -198,16 +197,16 @@ Download the models, then run:
 
 The release build creates:
 
-- `dist\release\VoxPill-1.2.1-portable.zip` — unzip and launch
+- `dist\release\VoxPill-1.3.0-portable.zip` — unzip and launch
   `VoxPill.exe`; no Python or `uv` is required.
-- `dist\release\VoxPill-1.2.1-setup.exe` — per-user installer with a Start
+- `dist\release\VoxPill-1.3.0-setup.exe` — per-user installer with a Start
   Menu entry, Windows Search discovery, uninstall support, and an optional
   login-start shortcut (enabled by default).
 - `dist\release\SHA256SUMS.txt` — hashes for release verification.
 
 The full release build requires Inno Setup 6 or 7. Run `build-portable.bat` to
 build only the portable application and ZIP. The application stays as a
-PyInstaller `onedir` bundle because its 300+ MiB offline models would otherwise
+PyInstaller `onedir` bundle because its offline model would otherwise
 be unpacked again on every launch.
 
 ## Architecture
@@ -216,10 +215,10 @@ be unpacked again on every launch.
 Right Ctrl gate
   → PortAudio callback queues 16 kHz mono PCM
   → capture worker appends to a bounded buffer
-  → one static Paraformer adaptively re-decodes accumulated audio
+  → one static X-ASR model adaptively re-decodes accumulated audio
   → native no-activate overlay renders previews
   → key release stops preview scheduling and publication
-  → the same Paraformer recognizes the full recording with final priority
+  → the same model recognizes the full recording with final priority
   → original target window is restored (Windows) or checked (macOS/Linux)
   → text is inserted once
 ```
@@ -254,7 +253,7 @@ does not force-trim memory at the cost of the next utterance's latency.
 ## Acknowledgements
 
 VoxPill is built on [`sherpa-onnx`](https://github.com/k2-fsa/sherpa-onnx) and
-the quantized Paraformer and CT-Transformer models listed in
+the quantized X-ASR model listed in
 [`models/README.md`](models/README.md).
 
 ## Friends

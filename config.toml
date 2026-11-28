@@ -17,7 +17,7 @@ auto_enter = false  # 转写后是否自动回车发送（全局默认 false，�
 min_seconds = 0.3   # 短于此时长的录音直接忽略
 
 [recognition]
-# Static Paraformer 在 CPU 上反复识别累积音频；预览按解码耗时在 1–2 秒间自适应。
+# Static X-ASR 在 CPU 上反复识别累积音频；预览按解码耗时在 1–2 秒间自适应。
 preview_interval_seconds = 1.0
 preview_max_interval_seconds = 2.0
 preview_min_seconds = 0.8

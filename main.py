@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """VoxPill — 全局伪流式语音输入：按住右 Ctrl 预览，松开提交 final。
 
-PC 麦克风 → static Paraformer accumulated-audio previews + final → 文本注入。常驻进程，开机自启，
+PC 麦克风 → static X-ASR accumulated-audio previews + final → 文本注入。常驻进程，开机自启，
 托盘图标可右键退出。脱胎自 Buddy 的 companion，完全不依赖硬件 / 串口 / BLE。
 
 热键用 GetAsyncKeyState **轮询真实物理键态**（而非监听键盘事件），所以天生免疫
@@ -11,8 +11,8 @@ PC 麦克风 → static Paraformer accumulated-audio previews + final → 文本
   - 主线程：托盘图标消息循环（pystray.Icon.run，Windows 要求跑在主线程）
   - 轮询线程：每 20ms 读热键物理状态，按下沿开录音、松开沿把成段 PCM 入队
   - 采集线程：把 chunk queue 追加到有界 PCM buffer
-  - 预览线程：定时把累积 PCM 交给 static Paraformer，结果发给 no-focus overlay
-  - 消费线程：用同一 static Paraformer 识别完整 final → 注入 → overlay 退场
+  - 预览线程：定时把累积 PCM 交给 static X-ASR，结果发给 no-focus overlay
+  - 消费线程：用同一 static X-ASR 识别完整 final → 注入 → overlay 退场
   - PortAudio 回调线程：只复制 PCM chunk 并入队
   缺 pystray/pillow 时退化为：主线程消费 + Ctrl+C 退出。
 
@@ -286,7 +286,6 @@ def main():
                 "[perf] preview "
                 f"audio={duration:.1f}s gate={timing.gate_seconds:.3f}s "
                 f"decode={timing.decode_seconds:.3f}s "
-                f"punc={timing.punctuation_seconds:.3f}s "
                 f"total={timing.total_seconds:.3f}s"
             )
 
@@ -439,7 +438,6 @@ def main():
                         "[perf] final "
                         f"audio={dur:.1f}s gate={timing.gate_seconds:.3f}s "
                         f"decode={timing.decode_seconds:.3f}s "
-                        f"punc={timing.punctuation_seconds:.3f}s "
                         f"total={timing.total_seconds:.3f}s"
                     )
                 if text:

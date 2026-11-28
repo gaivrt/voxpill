@@ -1,15 +1,17 @@
 # Models
 
-VoxPill uses Apache-2.0 licensed INT8 ONNX models with sherpa-onnx:
+VoxPill uses one Apache-2.0 licensed INT8 ONNX model with sherpa-onnx: the X-ASR
+Chinese/English Zipformer transducer, which emits punctuation and casing itself.
+All files live in `asr/`:
 
-- `asr/model.int8.onnx`: primary static Paraformer Chinese/English recognizer,
-  243,371,218 bytes,
-  SHA-256 `f36a0433bcf096bd6d6f11b80a3ac8bed110bdca632fe0d731df8d1a84475945`.
-- `punctuation/model.int8.onnx`: primary Chinese/English CT-Transformer punctuation,
-  75,519,198 bytes,
-  SHA-256 `65a3fb9f5ad7bfb96bf69e0dc4481df97f6ee60513c1d94ce981ba6effd524b1`.
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| `encoder-epoch-99-avg-1.int8.onnx` | 161,744,450 | `fe0198b52626f2a1012ebb6d6a7259c5137c4c964f3a524135e353f4687b5d14` |
+| `decoder-epoch-99-avg-1.onnx` | 11,309,084 | `a9fe7c320337e6f510809c028a8accf074d45f42aab852e2d29830babc41a3f9` |
+| `joiner-epoch-99-avg-1.int8.onnx` | 2,581,422 | `aedb7fa697b2ab43f20499826fff7c997eea7d67db77be97769aeeeb726e63b3` |
+| `tokens.txt` | 58,806 | `b818a60878b9aae978cbb8ad594acbd403d76d1af2e31ef4197c84e2dbdba27c` |
 
 Sources:
 
-- https://huggingface.co/csukuangfj/sherpa-onnx-paraformer-zh-2023-09-14
-- https://huggingface.co/ranger810/sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8
+- https://huggingface.co/csukuangfj2/sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03
+- Upstream project: https://github.com/Gilgamesh-J/X-ASR

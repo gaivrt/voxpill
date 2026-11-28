@@ -1,4 +1,4 @@
-"""CPU-only static Paraformer ASR, punctuation, and pseudo-streaming helpers."""
+"""CPU-only static X-ASR transducer and pseudo-streaming helpers."""
 
 from __future__ import annotations
 
@@ -6,18 +6,24 @@ from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 import math
+import re
 import threading
 import time
 from typing import Callable, Mapping
 
 SR = 16000
 MIN_UTTER_BYTES = SR * 2 * 3 // 10
+ASR_MODEL_FILES = (
+    "encoder-epoch-99-avg-1.int8.onnx",
+    "decoder-epoch-99-avg-1.onnx",
+    "joiner-epoch-99-avg-1.int8.onnx",
+    "tokens.txt",
+)
 
 
 @dataclass(frozen=True)
 class AsrPipeline:
     recognizer: object
-    punctuation: object
 
 
 @dataclass(frozen=True)
@@ -65,7 +71,6 @@ class RecognitionConfig:
 class RecognitionTiming:
     gate_seconds: float
     decode_seconds: float
-    punctuation_seconds: float
     total_seconds: float
 
 
@@ -218,7 +223,7 @@ class RecognitionPriorityGate:
 
 
 class OfflineAsr:
-    """Eagerly load and serialize one static Paraformer pipeline."""
+    """Eagerly load and serialize one static X-ASR pipeline."""
 
     def __init__(self, base_dir: Path | None = None, say=print, loader=None):
         self.base_dir = base_dir
@@ -246,14 +251,11 @@ class OfflineAsr:
             gate_seconds = time.perf_counter() - started
             if on_timing is None:
                 return transcribe(self._pipeline, pcm)
-            text, decode_seconds, punctuation_seconds = transcribe_timed(
-                self._pipeline, pcm
-            )
+            text, decode_seconds = transcribe_timed(self._pipeline, pcm)
             on_timing(
                 RecognitionTiming(
                     gate_seconds=gate_seconds,
                     decode_seconds=decode_seconds,
-                    punctuation_seconds=punctuation_seconds,
                     total_seconds=time.perf_counter() - started,
                 )
             )
@@ -342,37 +344,33 @@ def run_pseudo_streaming_preview(
         deadline = advance_preview_deadline(deadline, time.monotonic(), interval)
 
 
+def tidy_transcript(text: str) -> str:
+    """Drop the spaces the model leaves after full-width punctuation."""
+    return re.sub(r"(?<=[，。？！、；：]) +", "", text).strip()
+
+
 def load_asr(base_dir: Path | None = None, say=print) -> AsrPipeline:
-    """Load quantized Paraformer ASR and CT-Transformer punctuation."""
-    root = (base_dir or Path(__file__).resolve().parent) / "models"
-    asr_model = root / "asr" / "model.int8.onnx"
-    asr_tokens = root / "asr" / "tokens.txt"
-    punc_model = root / "punctuation" / "model.int8.onnx"
-    missing = [p for p in (asr_model, asr_tokens, punc_model) if not p.is_file()]
+    """Load the quantized self-punctuating X-ASR Zipformer transducer."""
+    root = (base_dir or Path(__file__).resolve().parent) / "models" / "asr"
+    encoder, decoder, joiner, tokens = (root / name for name in ASR_MODEL_FILES)
+    missing = [p for p in (encoder, decoder, joiner, tokens) if not p.is_file()]
     if missing:
         raise FileNotFoundError("Missing VoxPill model files: " + ", ".join(map(str, missing)))
 
-    say("[asr] loading INT8 ONNX Paraformer + punctuation ...")
+    say("[asr] loading INT8 ONNX X-ASR transducer ...")
     started = time.perf_counter()
     import sherpa_onnx
 
-    recognizer = sherpa_onnx.OfflineRecognizer.from_paraformer(
-        paraformer=str(asr_model),
-        tokens=str(asr_tokens),
+    recognizer = sherpa_onnx.OfflineRecognizer.from_transducer(
+        encoder=str(encoder),
+        decoder=str(decoder),
+        joiner=str(joiner),
+        tokens=str(tokens),
         num_threads=2,
         provider="cpu",
     )
-    punctuation = sherpa_onnx.OfflinePunctuation(
-        sherpa_onnx.OfflinePunctuationConfig(
-            model=sherpa_onnx.OfflinePunctuationModelConfig(
-                ct_transformer=str(punc_model),
-                num_threads=1,
-                provider="cpu",
-            )
-        )
-    )
     say(f"[asr] ready in {time.perf_counter() - started:.1f}s")
-    return AsrPipeline(recognizer=recognizer, punctuation=punctuation)
+    return AsrPipeline(recognizer=recognizer)
 
 
 def transcribe(pipeline: AsrPipeline, pcm: bytes) -> str:
@@ -380,8 +378,8 @@ def transcribe(pipeline: AsrPipeline, pcm: bytes) -> str:
     return transcribe_timed(pipeline, pcm)[0]
 
 
-def transcribe_timed(pipeline: AsrPipeline, pcm: bytes) -> tuple[str, float, float]:
-    """Transcribe PCM and expose native decode and punctuation durations."""
+def transcribe_timed(pipeline: AsrPipeline, pcm: bytes) -> tuple[str, float]:
+    """Transcribe PCM and expose the native decode duration."""
     import numpy as np
 
     samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
@@ -390,8 +388,4 @@ def transcribe_timed(pipeline: AsrPipeline, pcm: bytes) -> tuple[str, float, flo
     decode_started = time.perf_counter()
     pipeline.recognizer.decode_stream(stream)
     decode_seconds = time.perf_counter() - decode_started
-    text = stream.result.text.strip()
-    punctuation_started = time.perf_counter()
-    punctuated = pipeline.punctuation.add_punctuation(text) if text else ""
-    punctuation_seconds = time.perf_counter() - punctuation_started
-    return punctuated, decode_seconds, punctuation_seconds
+    return tidy_transcript(stream.result.text), decode_seconds

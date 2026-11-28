@@ -1,7 +1,7 @@
 ---
 title: Wiki Index
 type: overview
-updated: 2026-08-23 11:44
+updated: 2026-11-28 19:15
 ---
 
 # Wiki Index
@@ -14,11 +14,11 @@ updated: 2026-08-23 11:44
 
 ## Architecture
 
-- [伪流式语音输入运行链路](architecture/runtime-pipeline.md) — static Paraformer 累积 preview、完整 final 优先、恰好一次注入与 60 Hz overlay。
+- [伪流式语音输入运行链路](architecture/runtime-pipeline.md) — static X-ASR 累积 preview、完整 final 优先、恰好一次注入与 60 Hz overlay。
 
 ## Operations
 
-- [ASR benchmark](operations/asr-benchmark.md) — static Paraformer 同语料准确率、CPU 资源指标与历史选型结论。
+- [ASR benchmark](operations/asr-benchmark.md) — 八个模型的同语料准确率、CPU 资源指标与 X-ASR 选型结论。
 - [Windows build and distribution](operations/build-and-distribution.md) — staging 构建、portable ZIP、per-user 安装器、快捷方式与 release 边界。
 
 ## Contracts
