@@ -11,6 +11,7 @@ VoxPill 是一个面向 Windows 的 CPU-only 离线全局语音输入工具：�
 | `main.py` | 应用入口；管理单实例、配置、热键轮询、录音、目标 HWND、static X-ASR preview/final、注入、worker 与进程生命周期 |
 | `hotkey.py` | 单键/组合键解析、录入状态、配置保存及物理键态稳定窗口与 mouse guard |
 | `hotkey_dialog.py` | 托盘打开的快捷键录入窗口；临时键盘 hook、重新录入、恢复默认与保存 |
+| `hotwords.py` / `hotword_dialog.py` | 本地识别热词的校验、分词、保存与托盘编辑窗口 |
 | `asr.py` | 启动时加载唯一的自带标点 X-ASR transducer，提供有界 PCM、final 优先 gate 与累积音频伪流式调度 |
 | `overlay.py` | 以独立 Win32 UI thread 和 60 Hz ticker 在当前显示器底部中央显示 no-activate、per-pixel alpha 的自动明暗 pill |
 | `inject.py` | 通过剪贴板或 Win32 `SendInput` 向焦点窗口注入文本 |
@@ -23,6 +24,7 @@ VoxPill 是一个面向 Windows 的 CPU-only 离线全局语音输入工具：�
 | `README.md` | 面向用户的功能、运行、配置和打包说明 |
 | `.venv/`, `build/`, `dist/`, `__pycache__/` | 依赖、缓存和构建产物；不是知识吸收来源 |
 | `voxpill.log` | 单次运行诊断日志；属于 runtime state，不进入 Wiki |
+| `hotwords.txt` | 用户本地热词，仅说明格式，不收录个人词条 |
 
 所有项目文件均可编辑。修改模型二进制前必须明确确认目标、来源与校验信息。
 

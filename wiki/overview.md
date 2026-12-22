@@ -1,7 +1,7 @@
 ---
 title: VoxPill 项目全景
 type: overview
-updated: 2026-11-28 19:15
+updated: 2026-12-22 15:21
 ---
 
 # VoxPill 项目全景
@@ -32,6 +32,7 @@ VoxPill 是常驻 Windows 的 CPU-only 离线语音输入工具。用户按住�
 |------|------|
 | `main.py` | 单实例、配置、目标 HWND、热键轮询、录音、preview/final 调度、注入和退出清理 |
 | `hotkey.py` | 60 ms 稳定窗口与点击后 120 ms mouse guard |
+| `hotwords.py`、`hotword_dialog.py` | 识别热词的词表校验、编码、本地保存和托盘编辑 |
 | `asr.py` | eager static X-ASR transducer、bounded PCM、single-model priority gate 和伪流式 preview |
 | `overlay.py` | 独立 Win32 UI thread 与 60 Hz per-pixel-alpha pill |
 | `inject.py` | Win32 Unicode 输入和剪贴板粘贴 |
@@ -52,6 +53,8 @@ X-ASR transducer 由固定版本 `sherpa-onnx` 在 CPU 上运行，模型自身�
 完整 Windows App 在 14 次成功麦克风 session 后稳定在约 500.3 MiB working set，低于 512 MiB steady-state 上限；没有强制 trim working set，也没有 VoxPill GPU compute process。未按 session 逐次取样，因此不声称具体增长拐点。
 
 ## 配置与交付
+
+托盘的「设置识别热词…」按行编辑人名、项目名或术语。词表保存在用户配置目录的 `hotwords.txt`，预览和最终识别共用。清空并保存恢复默认解码。个人词条不纳入版本控制或安装包。
 
 preview 默认每 1.0 秒调度、至少需要 0.8 秒音频，30 秒后停止 preview；完整 PCM 最多保留 120 秒。PyInstaller onedir/windowed 构建直接包含 X-ASR 模型、配置和 sherpa-onnx，无外部运行环境。
 

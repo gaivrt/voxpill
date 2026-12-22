@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import tempfile
 
 RESOURCE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 if sys.platform == "win32":
@@ -12,6 +13,23 @@ elif sys.platform == "darwin":
 else:
     DATA_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "voxpill"
 CONFIG_PATH = DATA_DIR / "config.toml"
+HOTWORDS_PATH = DATA_DIR / "hotwords.txt"
+
+
+def atomic_write_text(path: Path, text: str) -> None:
+    """Keep the previous settings intact if writing or replacing fails."""
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent, delete=False,
+            prefix=path.name + ".", suffix=".tmp",
+        ) as handle:
+            temp_path = Path(handle.name)
+            handle.write(text)
+        os.replace(temp_path, path)
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
 
 
 def initialize_config():

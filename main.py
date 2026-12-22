@@ -56,6 +56,7 @@ import sounddevice as sd
 import inject
 from hotkey import HotkeyGate, HotkeySelection, parse_hotkey, hotkey_label, save_hotkey
 from hotkey_dialog import show_hotkey_dialog
+from hotwords import load_hotwords
 from asr import (
     BoundedPcmBuffer,
     OfflineAsr,
@@ -110,9 +111,9 @@ except Exception:                         # 缺 pystray/pillow → 退化到 Ctr
 if sys.stdout is not None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-from app_paths import RESOURCE_DIR, CONFIG_PATH, DATA_DIR
+from app_paths import RESOURCE_DIR, CONFIG_PATH, DATA_DIR, HOTWORDS_PATH
 
-_settings_run = len(sys.argv) == 3 and sys.argv[1] == "--configure-hotkey"
+TOKENS_PATH = RESOURCE_DIR / "models" / "asr" / "tokens.txt"
 if sys.platform == "win32":
     from desktop_windows import key_down, foreground_target, activate_target
 else:
@@ -204,7 +205,14 @@ def main():
 
     enable_high_qos(say)
     glass = LiquidGlassOverlay(say, theme=str(ov.get("theme", "auto")).lower())
-    asr = OfflineAsr(RESOURCE_DIR, say)
+    try:
+        hotwords = load_hotwords(HOTWORDS_PATH, TOKENS_PATH)
+    except (OSError, ValueError) as exc:
+        say(f"[settings] 无法读取热词，使用默认识别：{exc}")
+        hotwords = ()
+    asr = OfflineAsr(RESOURCE_DIR, say, hotwords=hotwords)
+    if hotwords:
+        say(f"[asr] 已启用 {len(hotwords)} 个热词")
     say(f"\n就绪 — 按住 {key_name} 说话，松开提交。\n")
 
     work = queue.Queue()
@@ -511,17 +519,20 @@ def main():
             cleanup()
             icon.stop()
 
-        def open_hotkey_settings(icon, item):
+        def open_settings(option):
             if settings_open.is_set():
                 return
             settings_open.set()
 
             def run_settings():
+                nonlocal hotwords
                 try:
                     command = [sys.executable]
                     if not getattr(sys, "frozen", False):
                         command.append(str(Path(__file__).resolve()))
-                    command.extend(["--configure-hotkey", selection.key])
+                    command.append(option)
+                    if option == "--configure-hotkey":
+                        command.append(selection.key)
                     # Tk owns the child process main thread; its interpreter
                     # must never be garbage-collected by an audio/poll worker.
                     with subprocess.Popen(command, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as child:
@@ -530,18 +541,33 @@ def main():
                                 child.terminate()
                                 child.wait()
                                 return
-                        if child.returncode == 0:
+                        if child.returncode == 2:
+                            return
+                        if child.returncode != 0:
+                            raise RuntimeError(f"设置窗口退出码 {child.returncode}")
+                        if option == "--configure-hotkey":
                             name = load_config().get("hotkey", {}).get("key", "ctrl_r")
                             parse_hotkey(name)
                             hotkey_changes.put(name)
-                        elif child.returncode != 2:
-                            raise RuntimeError(f"设置窗口退出码 {child.returncode}")
+                        else:
+                            words = load_hotwords(HOTWORDS_PATH, TOKENS_PATH)
+                            icon.title = "VoxPill · 正在应用热词…"
+                            asr.set_hotwords(words)
+                            hotwords = words
+                            icon.update_menu()
+                            message = f"已启用 {len(words)} 个热词" if words else "已恢复默认识别"
+                            say(f"[asr] {message}")
+                            if icon.HAS_NOTIFICATION:
+                                icon.notify(message, "VoxPill")
                 except Exception as exc:
-                    say(f"[settings] 无法打开快捷键设置：{exc}")
+                    say(f"[settings] 无法应用设置：{exc}")
+                    if icon.HAS_NOTIFICATION:
+                        icon.notify(str(exc), "VoxPill · 无法应用设置")
                 finally:
                     settings_open.clear()
+                    icon.title = tray.TOOLTIP
 
-            launch_worker(run_settings, name="voxpill-hotkey-settings")
+            launch_worker(run_settings, name="voxpill-settings")
 
         title = tray.TOOLTIP
         login_items = []
@@ -560,7 +586,11 @@ def main():
         menu = pystray.Menu(
             pystray.MenuItem(title, None, enabled=False),
             pystray.MenuItem(lambda item: f"当前快捷键：{hotkey_label(selection.key)}", None, enabled=False),
-            pystray.MenuItem("设置快捷键…", open_hotkey_settings),
+            pystray.MenuItem("设置快捷键…", lambda icon, item: open_settings("--configure-hotkey")),
+            pystray.MenuItem(
+                lambda item: f"设置识别热词（{len(hotwords)}）…" if hotwords else "设置识别热词…",
+                lambda icon, item: open_settings("--configure-hotwords"),
+            ),
             *login_items,
             pystray.MenuItem("退出", on_quit),
         )
@@ -596,7 +626,24 @@ if __name__ == "__main__":
         key_down(0xA3)
         foreground_target()
         raise SystemExit(0)
-    if _settings_run:
+    if sys.argv[1:] == ["--configure-hotwords"]:
+        from hotword_dialog import show_hotword_dialog
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        raise SystemExit(0 if show_hotword_dialog(HOTWORDS_PATH, TOKENS_PATH) else 2)
+    if sys.argv[1:] == ["--smoke-hotwords"]:
+        import tempfile
+        from hotword_dialog import show_hotword_dialog
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "hotwords.txt"
+            if not show_hotword_dialog(path, TOKENS_PATH, smoke=True):
+                raise SystemExit(1)
+            words = load_hotwords(path, TOKENS_PATH)
+            if words != ("陈雨馨", "VoxPill"):
+                raise SystemExit(1)
+            recognizer = OfflineAsr(RESOURCE_DIR, say, hotwords=words)
+            recognizer.recognize(bytes(SR * 2))
+        raise SystemExit(0)
+    if len(sys.argv) == 3 and sys.argv[1] == "--configure-hotkey":
         from app_paths import initialize_config
         initialize_config()
         saved = []

@@ -181,3 +181,11 @@ Windows 进程启动时显式关闭 execution-speed throttling，避免后台自
 ## [2026-11-28 19:15] ingest | 生产模型由 static Paraformer 换为 X-ASR transducer（1.3.0）
 
 同语料对比八个模型后，生产改用自带标点的 INT8 X-ASR Zipformer transducer 并移除 CT-Transformer；重写 operations/asr-benchmark.md，更新 overview、runtime-pipeline、index 与 SCHEMA 的模型描述。
+
+## [2026-12-22 15:21] ingest | 托盘自定义识别热词
+
+更新 overview、runtime-pipeline、index 与 SCHEMA，记录本地热词编辑、X-ASR 分词、切换解码模式及预览与最终识别的共同词表。
+
+## [2026-12-22 15:49] ingest | 可选热词纠错
+
+在 runtime-pipeline 中说明六条候选路径、显式纠错和双引号限制的整句匹配。

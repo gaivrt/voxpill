@@ -23,6 +23,7 @@ preview without stealing focus.
 
 - **CPU-only recognition** — one static INT8 X-ASR Zipformer transducer; no discrete GPU, CUDA, or Torch.
 - **Offline by design** — audio never leaves your computer.
+- **Personal hotwords** — add names, project names and technical terms to guide both live and final recognition.
 - **Pseudo-streaming preview** — accumulated audio is adaptively re-decoded while you speak, then each new hypothesis is revealed character by character.
 - **One-model consistency** — preview and final use the same self-punctuating recognizer.
 - **Type anywhere** — chat boxes, documents, browsers, editors, and other Windows apps.
@@ -37,7 +38,7 @@ preview without stealing focus.
 
 ## Quick start
 
-### macOS / Linux preview (1.3.1)
+### macOS / Linux preview (1.4.0)
 
 Download the matching archive from [GitHub Releases](https://github.com/gaivrt/voxpill/releases).
 macOS builds target Apple Silicon (macOS 14+) and Intel (macOS 15+); Linux builds target x86_64, glibc 2.35+ and X11.
@@ -135,6 +136,44 @@ modifier pulses emitted by some mouse drivers.
 
 ## Configuration
 
+### Personal hotwords · 自定义识别热词
+
+右键托盘图标 → **设置识别热词…**，每行输入一个词，点击 **保存**。例如
+
+```text
+陈雨馨
+VoxPill
+向量检索
+```
+
+热词会提高预览和最终输入中这些写法的识别概率，仍可能听错。支持模型词表内的汉字、
+英文字母和空格。英文请按希望的大小写填写。清空并保存即可恢复默认速度。
+
+可选纠错格式为 `正确词 = 错写一, 错写二`。例如 `陈雨馨 = 陈雨欣` 会在预览和最终输入中自动替换匹配的文字。
+普通词也有其他含义时，可将等号两侧都写成完整短语，缩小替换范围。
+给错写加双引号可限制为单独说时才纠正。例如 `陈雨馨 = "陈雨欣"` 会保留句子中的“陈雨欣”。
+
+Optional corrections use `preferred phrase = alternative, another alternative`.
+Only the left side guides recognition. The listed alternatives are replaced in
+both preview and final text, ignoring English case and respecting English word boundaries.
+Double-quote an alternative to match only the whole utterance, ignoring trailing punctuation.
+
+Open **设置识别热词…** from the tray, enter one phrase per line and click **保存**.
+Blank lines and duplicates are ignored. Use the intended capitalization and
+Chinese characters supported by the model. The editor flags unsupported
+characters, including digits and punctuation, before saving.
+
+Hotwords guide the decoder in both preview and final text. They can change
+other words too. A short, specific list works best. A nonempty list enables
+beam search, which costs more CPU time. Enabling or clearing the list takes
+a few seconds. Subsequent edits reuse the loaded recognizer.
+
+The list stays in `hotwords.txt` next to your user `config.toml`. On desktops
+without a tray, edit that UTF-8 file directly and restart. An empty or
+missing file keeps the original fast decoder.
+
+### Hotkey · 快捷键
+
 Right-click the VoxPill tray icon → **设置快捷键…**, press a key or combination,
 release all keys, then click **保存**. Use **重新录入** to try again or **恢复右 Ctrl**
 to restore the default. The selection is saved and takes effect without restarting,
@@ -144,6 +183,8 @@ bindings may still trigger shortcuts in other apps during normal use.
 
 中文：右键托盘图标 → **设置快捷键…**，直接按下想绑定的键或组合键，全部松开后点击 **保存**。
 默认仍为右 Ctrl；支持重新录入、恢复默认和取消，设置会自动记住。
+
+### Other settings
 
 For other settings, edit `config.toml`, then restart VoxPill:
 
@@ -197,9 +238,9 @@ Download the models, then run:
 
 The release build creates:
 
-- `dist\release\VoxPill-1.3.1-portable.zip` — unzip and launch
+- `dist\release\VoxPill-1.4.0-portable.zip` — unzip and launch
   `VoxPill.exe`; no Python or `uv` is required.
-- `dist\release\VoxPill-1.3.1-setup.exe` — per-user installer with a Start
+- `dist\release\VoxPill-1.4.0-setup.exe` — per-user installer with a Start
   Menu entry, Windows Search discovery, uninstall support, and an optional
   login-start shortcut (enabled by default).
 - `dist\release\SHA256SUMS.txt` — hashes for release verification.

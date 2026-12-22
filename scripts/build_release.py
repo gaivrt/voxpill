@@ -23,6 +23,7 @@ def main():
     binary = staging / ("VoxPill.app/Contents/MacOS/VoxPill" if sys.platform == "darwin" else "VoxPill/VoxPill")
     subprocess.run([str(binary), "--smoke-acoustic-gate"], check=True, timeout=60)
     subprocess.run([str(binary), "--smoke-hotkey-settings"], check=True, timeout=60)
+    subprocess.run([str(binary), "--smoke-hotwords"], check=True, timeout=120)
     subprocess.run([str(binary), "--smoke-models"], check=True, timeout=120)
     subprocess.run([str(binary), "--smoke-desktop"], check=True, timeout=60)
     for theme in ("dark", "light"):

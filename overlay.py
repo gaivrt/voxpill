@@ -14,6 +14,11 @@ from dataclasses import dataclass
 
 MAX_WIDTH = 440
 CHAR_REVEAL_SECONDS = 0.045
+HWND_TOPMOST = -1
+SWP_NOSIZE = 0x0001
+SWP_NOMOVE = 0x0002
+SWP_NOACTIVATE = 0x0010
+SWP_SHOWWINDOW = 0x0040
 
 
 def enable_dpi_awareness() -> None:
@@ -598,7 +603,13 @@ class LiquidGlassOverlay:
                     36 * scale,
                 ]
                 self._state["velocity"] = [0.0, 0.0, 0.0, 0.0]
-                user32.ShowWindow(hwnd, 4)
+                # Full-screen windows can move ahead of the hidden pill between sessions.
+                if not user32.SetWindowPos(
+                    hwnd, HWND_TOPMOST, 0, 0, 0, 0,
+                    SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_SHOWWINDOW,
+                ):
+                    self._say(f"[overlay] SetWindowPos failed: {ctypes.get_last_error()}")
+                    user32.ShowWindow(hwnd, 4)  # SW_SHOWNOACTIVATE
             elif session_id != self._state["active_id"]:
                 continue
             elif command == "partial":
@@ -934,6 +945,7 @@ class LiquidGlassOverlay:
                 wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int,
                 ctypes.c_int, ctypes.c_int, wintypes.UINT,
             )
+            user32.SetWindowPos.restype = wintypes.BOOL
             user32.UpdateLayeredWindow.argtypes = (
                 wintypes.HWND, wintypes.HDC, ctypes.POINTER(wintypes.POINT),
                 ctypes.POINTER(wintypes.SIZE), wintypes.HDC, ctypes.POINTER(wintypes.POINT),
@@ -1020,7 +1032,6 @@ class LiquidGlassOverlay:
             if not hwnd:
                 raise ctypes.WinError(ctypes.get_last_error())
             self._hwnd = hwnd
-            user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
             if not user32.SetTimer(hwnd, frame_timer_id, 16, None):
                 raise ctypes.WinError(ctypes.get_last_error())
             self._ready.set()

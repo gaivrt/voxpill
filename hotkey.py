@@ -1,12 +1,12 @@
 """Small state machine for filtering synthetic push-to-talk key pulses."""
 
 from dataclasses import dataclass
-import os
 from pathlib import Path
 import re
 import sys
-import tempfile
 import tomllib
+
+from app_paths import atomic_write_text
 
 
 VK = {
@@ -119,18 +119,7 @@ def save_hotkey(path: Path, key: str) -> None:
     expected["hotkey"] = {**before.get("hotkey", {}), "key": key}
     if tomllib.loads(updated) != expected:
         raise ValueError("无法在保留其他设置的同时保存快捷键")
-    temp_path = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=path.parent, delete=False,
-            prefix=path.name + ".", suffix=".tmp",
-        ) as handle:
-            temp_path = Path(handle.name)
-            handle.write(updated)
-        os.replace(temp_path, path)
-    finally:
-        if temp_path is not None:
-            temp_path.unlink(missing_ok=True)
+    atomic_write_text(path, updated)
 
 
 @dataclass

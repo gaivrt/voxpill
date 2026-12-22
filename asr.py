@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 from contextlib import contextmanager, nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 import math
 import re
 import threading
 import time
 from typing import Callable, Mapping
+
+from hotwords import compile_corrections, encode_hotwords, hotword_vocab
 
 SR = 16000
 MIN_UTTER_BYTES = SR * 2 * 3 // 10
@@ -24,6 +26,7 @@ ASR_MODEL_FILES = (
 @dataclass(frozen=True)
 class AsrPipeline:
     recognizer: object
+    hotwords: str = ""
 
 
 @dataclass(frozen=True)
@@ -225,12 +228,28 @@ class RecognitionPriorityGate:
 class OfflineAsr:
     """Eagerly load and serialize one static X-ASR pipeline."""
 
-    def __init__(self, base_dir: Path | None = None, say=print, loader=None):
+    def __init__(self, base_dir: Path | None = None, say=print, loader=None, *, hotwords=()):
         self.base_dir = base_dir
         self.say = say
         self._gate = RecognitionPriorityGate()
-        model_loader = loader or load_asr
-        self._pipeline = model_loader(self.base_dir, self.say)
+        self._loader = loader or load_asr
+        self._pipeline = self._load(hotwords)
+        self._correct = compile_corrections(hotwords)
+
+    def _load(self, hotwords):
+        if hotwords:
+            return self._loader(self.base_dir, self.say, hotwords=encode_hotwords(hotwords))
+        return self._loader(self.base_dir, self.say)
+
+    def set_hotwords(self, words: tuple[str, ...]) -> None:
+        """Switch decoding mode only on first add / last removal, between decodes."""
+        with self._gate.acquire("final"):
+            correct = compile_corrections(words)
+            if bool(words) != bool(self._pipeline.hotwords):
+                self._pipeline = self._load(words)
+            elif words:
+                self._pipeline = replace(self._pipeline, hotwords=encode_hotwords(words))
+            self._correct = correct
 
     @property
     def is_loaded(self) -> bool:
@@ -250,7 +269,8 @@ class OfflineAsr:
                 return ""
             gate_seconds = time.perf_counter() - started
             if on_timing is None:
-                return transcribe(self._pipeline, pcm)
+                text = transcribe(self._pipeline, pcm)
+                return self._correct(text) if self._correct else text
             text, decode_seconds = transcribe_timed(self._pipeline, pcm)
             on_timing(
                 RecognitionTiming(
@@ -259,7 +279,7 @@ class OfflineAsr:
                     total_seconds=time.perf_counter() - started,
                 )
             )
-            return text
+            return self._correct(text) if self._correct else text
 
 
 def adaptive_preview_interval(
@@ -349,7 +369,7 @@ def tidy_transcript(text: str) -> str:
     return re.sub(r"(?<=[，。？！、；：]) +", "", text).strip()
 
 
-def load_asr(base_dir: Path | None = None, say=print) -> AsrPipeline:
+def load_asr(base_dir: Path | None = None, say=print, *, hotwords: str = "") -> AsrPipeline:
     """Load the quantized self-punctuating X-ASR Zipformer transducer."""
     root = (base_dir or Path(__file__).resolve().parent) / "models" / "asr"
     encoder, decoder, joiner, tokens = (root / name for name in ASR_MODEL_FILES)
@@ -361,16 +381,23 @@ def load_asr(base_dir: Path | None = None, say=print) -> AsrPipeline:
     started = time.perf_counter()
     import sherpa_onnx
 
-    recognizer = sherpa_onnx.OfflineRecognizer.from_transducer(
-        encoder=str(encoder),
-        decoder=str(decoder),
-        joiner=str(joiner),
-        tokens=str(tokens),
-        num_threads=2,
-        provider="cpu",
-    )
+    with hotword_vocab(tokens) if hotwords else nullcontext() as vocab:
+        recognizer = sherpa_onnx.OfflineRecognizer.from_transducer(
+            encoder=str(encoder),
+            decoder=str(decoder),
+            joiner=str(joiner),
+            tokens=str(tokens),
+            num_threads=2,
+            provider="cpu",
+            decoding_method="modified_beam_search" if hotwords else "greedy_search",
+            # Keep competing spellings alive long enough to complete short names.
+            max_active_paths=6,
+            modeling_unit="bpe" if hotwords else "cjkchar",
+            bpe_vocab=vocab or "",
+            hotwords_score=2.0,
+        )
     say(f"[asr] ready in {time.perf_counter() - started:.1f}s")
-    return AsrPipeline(recognizer=recognizer)
+    return AsrPipeline(recognizer=recognizer, hotwords=hotwords)
 
 
 def transcribe(pipeline: AsrPipeline, pcm: bytes) -> str:
@@ -383,7 +410,7 @@ def transcribe_timed(pipeline: AsrPipeline, pcm: bytes) -> tuple[str, float]:
     import numpy as np
 
     samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
-    stream = pipeline.recognizer.create_stream()
+    stream = pipeline.recognizer.create_stream(hotwords=pipeline.hotwords or None)
     stream.accept_waveform(SR, samples)
     decode_started = time.perf_counter()
     pipeline.recognizer.decode_stream(stream)

@@ -74,7 +74,7 @@ class HotkeySettingsTest(unittest.TestCase):
             path = Path(folder) / "config.toml"
             source = '[hotkey]\nkey = "ctrl_r"\n'
             path.write_text(source)
-            with patch("hotkey.os.replace", side_effect=PermissionError("read only")):
+            with patch("app_paths.os.replace", side_effect=PermissionError("read only")):
                 with self.assertRaises(PermissionError):
                     save_hotkey(path, "f8")
             self.assertEqual(path.read_text(), source)
