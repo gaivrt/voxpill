@@ -1,7 +1,7 @@
 ---
 title: Wiki Index
 type: overview
-updated: 2026-12-22 15:21
+updated: 2026-12-27 17:19
 ---
 
 # Wiki Index
@@ -14,7 +14,7 @@ updated: 2026-12-22 15:21
 
 ## Architecture
 
-- [伪流式语音输入运行链路](architecture/runtime-pipeline.md) — X-ASR 自定义热词、累积预览、最终识别优先、单次注入与 60 Hz 浮窗。
+- [伪流式语音输入运行链路](architecture/runtime-pipeline.md) — X-ASR 自定义热词、英文缩写连写、累积预览、最终识别优先、单次注入与 60 Hz 浮窗。
 
 ## Operations
 

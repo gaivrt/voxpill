@@ -77,6 +77,17 @@ class HotwordSettingsTest(unittest.TestCase):
 
 
 class HotwordRecognitionTest(unittest.TestCase):
+    def test_spaced_aliases_match_before_joining_other_initials(self):
+        recognizer = MagicMock()
+        recognizer.create_stream.return_value.result.text = "使用 R A G， 对比 A S R。"
+        engine = OfflineAsr(
+            loader=MagicMock(return_value=AsrPipeline(recognizer, "检 索")),
+            hotwords=("检索 = R A G",),
+        )
+        expected = "使用 检索，对比 ASR。"
+        self.assertEqual(engine.recognize(b"", priority="preview"), expected)
+        self.assertEqual(engine.recognize(b"", on_timing=lambda _: None), expected)
+
     def test_only_mode_changes_reload_and_both_paths_pass_hotwords_to_decoder(self):
         loads = []
 

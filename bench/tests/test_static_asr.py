@@ -40,6 +40,17 @@ class TidyTranscriptTest(unittest.TestCase):
             "变化，The app works. Otherwise 好的。",
         )
 
+    def test_joins_spelled_out_initials_in_mixed_dictation(self):
+        self.assertEqual(
+            tidy_transcript("先测 R A G 的速度， 再测 A S R 的速度。"),
+            "先测 RAG 的速度，再测 ASR 的速度。",
+        )
+        self.assertEqual(tidy_transcript("用A I调用 G  P T， A P I。"), "用AI调用 GPT，API。")
+
+    def test_preserves_word_boundaries_and_separate_lines(self):
+        text = "I use a Mac and a USB C cable. A B2, ID X, x y, A/B, R\nA."
+        self.assertEqual(tidy_transcript(text), text)
+
 
 class OfflineAsrTest(unittest.TestCase):
     def test_model_loads_eagerly_once_and_reuses_one_pipeline(self):

@@ -269,9 +269,8 @@ class OfflineAsr:
                 return ""
             gate_seconds = time.perf_counter() - started
             if on_timing is None:
-                text = transcribe(self._pipeline, pcm)
-                return self._correct(text) if self._correct else text
-            text, decode_seconds = transcribe_timed(self._pipeline, pcm)
+                return transcribe(self._pipeline, pcm, self._correct)
+            text, decode_seconds = transcribe_timed(self._pipeline, pcm, self._correct)
             on_timing(
                 RecognitionTiming(
                     gate_seconds=gate_seconds,
@@ -279,7 +278,7 @@ class OfflineAsr:
                     total_seconds=time.perf_counter() - started,
                 )
             )
-            return self._correct(text) if self._correct else text
+            return text
 
 
 def adaptive_preview_interval(
@@ -364,9 +363,13 @@ def run_pseudo_streaming_preview(
         deadline = advance_preview_deadline(deadline, time.monotonic(), interval)
 
 
-def tidy_transcript(text: str) -> str:
-    """Drop the spaces the model leaves after full-width punctuation."""
-    return re.sub(r"(?<=[，。？！、；：]) +", "", text).strip()
+def tidy_transcript(text: str, correct: Callable[[str], str] | None = None) -> str:
+    """Apply explicit corrections before joining spelled-out initials."""
+    text = re.sub(r"(?<=[，。？！、；：]) +", "", text).strip()
+    if correct:
+        text = correct(text)
+    # ASCII word boundaries also recognize single letters next to Han characters.
+    return re.sub(r"(?<=\b[A-Z]) +(?=[A-Z]\b)", "", text, flags=re.ASCII)
 
 
 def load_asr(base_dir: Path | None = None, say=print, *, hotwords: str = "") -> AsrPipeline:
@@ -400,12 +403,12 @@ def load_asr(base_dir: Path | None = None, say=print, *, hotwords: str = "") -> 
     return AsrPipeline(recognizer=recognizer, hotwords=hotwords)
 
 
-def transcribe(pipeline: AsrPipeline, pcm: bytes) -> str:
+def transcribe(pipeline: AsrPipeline, pcm: bytes, correct=None) -> str:
     """Convert mono 16 kHz signed-16-bit PCM to punctuated text."""
-    return transcribe_timed(pipeline, pcm)[0]
+    return transcribe_timed(pipeline, pcm, correct)[0]
 
 
-def transcribe_timed(pipeline: AsrPipeline, pcm: bytes) -> tuple[str, float]:
+def transcribe_timed(pipeline: AsrPipeline, pcm: bytes, correct=None) -> tuple[str, float]:
     """Transcribe PCM and expose the native decode duration."""
     import numpy as np
 
@@ -415,4 +418,4 @@ def transcribe_timed(pipeline: AsrPipeline, pcm: bytes) -> tuple[str, float]:
     decode_started = time.perf_counter()
     pipeline.recognizer.decode_stream(stream)
     decode_seconds = time.perf_counter() - decode_started
-    return tidy_transcript(stream.result.text), decode_seconds
+    return tidy_transcript(stream.result.text, correct), decode_seconds

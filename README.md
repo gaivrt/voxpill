@@ -10,23 +10,23 @@
 
 ## 下载与安装
 
-**[点这里下载 Windows 安装包（推荐）](https://github.com/gaivrt/voxpill/releases/download/v1.4.0/VoxPill-1.4.0-setup.exe)** · 适用于 64 位 Windows 10 / 11，约 150 MB
+**[点这里下载 Windows 安装包（推荐）](https://github.com/gaivrt/voxpill/releases/download/v1.4.1/VoxPill-1.4.1-setup.exe)** · 适用于 64 位 Windows 10 / 11，约 150 MB
 
-1. **安装**　下载完成后，打开电脑的「下载」文件夹，双击 `VoxPill-1.4.0-setup.exe`，按提示安装。安装包里已经带了语音识别模型，不用装 Python，也不用敲命令。
+1. **安装**　下载完成后，打开电脑的「下载」文件夹，双击 `VoxPill-1.4.1-setup.exe`，按提示安装。安装包里已经带了语音识别模型，不用装 Python，也不用敲命令。
 2. **启动**　安装最后一步，勾选「启动 VoxPill」，点击「完成」。如果没勾选，也可以从「开始」菜单里搜索并打开 **VoxPill**。
 3. **试一句**　打开记事本，点一下空白处，按住键盘**右边的 Ctrl 键**说「今天天气真好」，松开手，文字就会出现在记事本里。用在聊天框里时，默认不会自动发送。
 
-不想安装？可以[下载 Windows 免安装版](https://github.com/gaivrt/voxpill/releases/download/v1.4.0/VoxPill-1.4.0-portable.zip)，右键点击压缩包，选择「全部解压」，再打开解压后的文件夹，双击 `VoxPill.exe`。
+不想安装？可以[下载 Windows 免安装版](https://github.com/gaivrt/voxpill/releases/download/v1.4.1/VoxPill-1.4.1-portable.zip)，右键点击压缩包，选择「全部解压」，再打开解压后的文件夹，双击 `VoxPill.exe`。
 
 <details>
 <summary>用的是 Mac 或 Linux？点这里下载预览版</summary>
 
-- **Mac**　点击屏幕左上角的苹果菜单，选择「关于本机」。如果显示 Apple M 系列芯片，请[下载 Apple 芯片版](https://github.com/gaivrt/voxpill/releases/download/v1.4.0/VoxPill-1.4.0-darwin-arm64.zip)（macOS 14 及以上）。如果显示 Intel 处理器，请[下载 Intel 版](https://github.com/gaivrt/voxpill/releases/download/v1.4.0/VoxPill-1.4.0-darwin-x86_64.zip)（macOS 15 及以上）。解压后把 VoxPill 拖进「应用程序」，首次使用时按提示授予麦克风和辅助功能权限。
-- **Linux**　[下载 Linux x86_64 版](https://github.com/gaivrt/voxpill/releases/download/v1.4.0/VoxPill-1.4.0-linux-x86_64.tar.gz)（仅支持 X11）。按下方 [Quick start](#quick-start) 安装依赖，解压后运行 `./VoxPill/VoxPill`。
+- **Mac**　点击屏幕左上角的苹果菜单，选择「关于本机」。如果显示 Apple M 系列芯片，请[下载 Apple 芯片版](https://github.com/gaivrt/voxpill/releases/download/v1.4.1/VoxPill-1.4.1-darwin-arm64.zip)（macOS 14 及以上）。如果显示 Intel 处理器，请[下载 Intel 版](https://github.com/gaivrt/voxpill/releases/download/v1.4.1/VoxPill-1.4.1-darwin-x86_64.zip)（macOS 15 及以上）。解压后把 VoxPill 拖进「应用程序」，首次使用时按提示授予麦克风和辅助功能权限。
+- **Linux**　[下载 Linux x86_64 版](https://github.com/gaivrt/voxpill/releases/download/v1.4.1/VoxPill-1.4.1-linux-x86_64.tar.gz)（仅支持 X11）。按下方 [Quick start](#quick-start) 安装依赖，解压后运行 `./VoxPill/VoxPill`。
 
 </details>
 
-当前版本 v1.4.0 尚未签名，安装时系统可能会提示无法验证发布者。[查看版本说明和校验文件](https://github.com/gaivrt/voxpill/releases/tag/v1.4.0)
+当前版本 v1.4.1 尚未签名，安装时系统可能会提示无法验证发布者。[查看版本说明和校验文件](https://github.com/gaivrt/voxpill/releases/tag/v1.4.1)
 
 > 感谢您的下载与使用，您的支持与信任就是我更新维护这个软件的最大支持。
 >
@@ -62,7 +62,7 @@ preview without stealing focus.
 
 ## Quick start
 
-### macOS / Linux preview (1.4.0)
+### macOS / Linux preview (1.4.1)
 
 Download the matching archive from [GitHub Releases](https://github.com/gaivrt/voxpill/releases).
 macOS builds target Apple Silicon (macOS 14+) and Intel (macOS 15+); Linux builds target x86_64, glibc 2.35+ and X11.
@@ -262,9 +262,9 @@ Download the models, then run:
 
 The release build creates:
 
-- `dist\release\VoxPill-1.4.0-portable.zip` — unzip and launch
+- `dist\release\VoxPill-1.4.1-portable.zip` — unzip and launch
   `VoxPill.exe`; no Python or `uv` is required.
-- `dist\release\VoxPill-1.4.0-setup.exe` — per-user installer with a Start
+- `dist\release\VoxPill-1.4.1-setup.exe` — per-user installer with a Start
   Menu entry, Windows Search discovery, uninstall support, and an optional
   login-start shortcut (enabled by default).
 - `dist\release\SHA256SUMS.txt` — hashes for release verification.
