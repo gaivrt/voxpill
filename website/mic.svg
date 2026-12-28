@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" fill="none" stroke="#292824" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A walking microphone with its cable trailing behind. -->
+  <path stroke-width="2" d="M20 181q23 1 60-1m5 1q54-2 149 0m7 0h24"/>
+  <path d="M139 125C101 128 123 176 69 168S38 138 53 148s-16 35-33 11" stroke-width="3"/>
+  <path d="M150 124q-3 26-39 32m54-32q26 4 32 33" stroke-width="9"/>
+  <g transform="translate(111 151) rotate(27)">
+    <path fill="#faf9f5" d="M-10-5q8 1 16-1l4 8c13-2 24 2 24 12q-1 5-44 3-4-7 0-22Z"/>
+    <path d="M-11 12q19 2 44-1M14 2l-2 5m8-4-2 4"/>
+  </g>
+  <path fill="#faf9f5" d="M187 154q8-3 16-2l4 9c13-2 25 3 24 13q-1 5-44 3-4-7 0-23Z"/>
+  <path d="M186 172q19 2 44-1m-19-10-2 5m8-4-2 4"/>
+  <g transform="rotate(12 151 81)">
+    <path d="M111 77q-1 52 43 51 45-2 42-51" stroke-width="5"/>
+    <rect x="121" y="18" width="65" height="99" rx="32" fill="#faf9f5"/>
+    <path d="M126 35h26m-29 10h29m-30 10h28m-28 10h21m-19 27q5 17 24 21" stroke-width="4.6"/>
+    <path d="M130 31h12m-19 9h12m-14 10h14m-13 10h11m-11 10h8" stroke-width="2"/>
+    <path d="M159 68v6m16-7v6" stroke-width="5"/>
+    <path d="M158 84q6 10 15-1" stroke-width="3"/>
+    <circle cx="111" cy="79" r="5" fill="#292824"/>
+    <path d="M149 128v6h11v-6" fill="#292824"/>
+  </g>
+  <path d="m210 61 12-10m-9 23 23-3m-23 16 12 6" stroke-width="3.5"/>
+  <path d="M76 90h17m-31 11h26m-9 11h18" stroke-width="2.5"/>
+</svg>
