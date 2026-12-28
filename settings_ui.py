@@ -23,14 +23,15 @@ def label(parent, text, size=10, *, bold=False, color=INK, **options):
 
 
 def rounded_styles(root):
-    # Tk stretches only the centre of each image, preserving antialiased corners.
+    # ttk tiles the centre. A 1px tile on the editor causes over 100,000
+    # image draws per repaint on Windows. Keep the small controls compact.
     style = ttk.Style(root)
     style.theme_use("clam")
     root.skins = []
 
     def skin(name, radius, base, *, edge=None, hover=None, pressed=None):
         r = root.winfo_pixels(f"{radius}p")
-        size = 2 * r + 1
+        size = 2 * r + (32 if name == "Editor.TFrame" else 1)
 
         def tile(fill, outline):
             image = Image.new("RGB", (size * 4, size * 4), PAPER)
