@@ -64,6 +64,8 @@ const zip = fs.readFileSync(zipPath)
 if ('sha256:'+hash(zip) !== portable.digest) throw Error('Portable release digest mismatch')
 // Read the verified release ZIP's central directory. Keep only the compressed model range.
 const files = []
+const streams = []
+let offset = 0
 for (let i=zip.readUInt32LE(zip.length-6); zip.readUInt32LE(i)===0x02014b50;) {
   const len = zip.readUInt16LE(i+28)
   const path = zip.toString('utf8', i+46, i+46+len)
@@ -73,21 +75,23 @@ for (let i=zip.readUInt32LE(zip.length-6); zip.readUInt32LE(i)===0x02014b50;) {
     const end = start+zip.readUInt32LE(i+20)
     const key = path.split('/').pop().split('-')[0]
     if (zip.readUInt16LE(i+10)!==8 || end>zip.length || start>=end) throw Error('Unsupported model entry: '+path)
-    files.push({name:key,start,end})
+    streams.push(zip.subarray(start,end))
+    files.push({name:key,start:offset,end:offset+end-start})
+    offset += end-start
   }
   i += 46+len+zip.readUInt16LE(i+30)+zip.readUInt16LE(i+32)
 }
 if (files.map(f=>f.name).sort().join()!=='decoder,encoder,joiner,tokens.txt') throw Error('Missing models')
-const first = Math.min(...files.map(f=>f.start))
-const last = Math.max(...files.map(f=>f.end))
+const models = Buffer.concat(streams)
+const chunkSize = 16_000_000
 const parts = []
-for (let start=first; start<last; start+=64000000) {
-  const data = zip.subarray(start,Math.min(start+64000000,last))
+for (let start=0; start<models.length; start+=chunkSize) {
+  const data = models.subarray(start,start+chunkSize)
   const id = hash(data)
   fs.writeFileSync(dest+id,data)
   parts.push({id,size:data.length})
 }
-fs.writeFileSync(dest+'manifest.json',JSON.stringify({files,parts,first}))
+fs.writeFileSync(dest+'manifest.json',JSON.stringify({files,parts}))
 
 for (const {path,html} of pages) fs.writeFileSync(path,html)
 console.log('Built Chinese and English pages and trial model for '+tag)

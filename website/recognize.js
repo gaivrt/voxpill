@@ -12,7 +12,7 @@ async function digest(blob) {
 }
 
 async function init() {
-  const {files,parts,first} = await (await fetch('runtime/manifest.json',{cache:'no-cache'})).json()
+  const {files,parts,first=0} = await (await fetch('runtime/manifest.json',{cache:'no-cache'})).json()
   let cache
   try { cache = await caches.open('voxpill-models') } catch {}
   const blobs = []
