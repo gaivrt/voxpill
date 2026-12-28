@@ -7,7 +7,8 @@ import queue
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from hotkey import HotkeyCapture, hotkey_label
+from hotkey import HotkeyCapture, encode_hotkey, hotkey_label, parse_hotkey
+from settings_ui import MUTED, label, save_controls, settings_window
 
 
 def show_hotkey_dialog(current, save, stop_flag, *, smoke=False):
@@ -34,30 +35,26 @@ def show_hotkey_dialog(current, save, stop_flag, *, smoke=False):
     kernel32.GetModuleHandleW.restype = wintypes.HMODULE
 
     root = tk.Tk()
-    if smoke:
-        root.withdraw()
-    root.title("VoxPill · 设置快捷键")
+    frame, buttons = settings_window(root, "语音快捷键", "按住快捷键说话，松开后将文字输入到光标处。")
     root.resizable(False, False)
     root.attributes("-topmost", True)
-    frame = ttk.Frame(root, padding=24)
-    frame.pack(fill="both", expand=True)
-    ttk.Label(frame, text="按下想使用的键或组合键，然后全部松开", font=("Microsoft YaHei UI", 11)).pack(anchor="w")
-    ttk.Label(frame, text="例如：右 Ctrl、F8、Ctrl + Shift + 空格").pack(anchor="w", pady=(8, 12))
-    display = tk.StringVar(value="正在等待按键…")
-    ttk.Label(frame, textvariable=display, font=("Microsoft YaHei UI", 14)).pack(pady=12)
-    ttk.Label(frame, text=f"当前：{hotkey_label(current)}").pack(anchor="w")
-    ttk.Label(frame, text="录入时拦截按键；日常使用仍可能触发其他软件快捷键。\nWindows 保留的安全快捷键无法录入。").pack(anchor="w", pady=12)
-    buttons = ttk.Frame(frame)
-    buttons.pack(fill="x")
+    current_label = hotkey_label(current)
+    display = ttk.Label(frame, text=current_label, style="Capture.TLabel",
+                        wraplength="260p", justify="center")
+    display.pack(pady=("10p", "8p"))
+    status = label(frame, "", 10, color=MUTED, wraplength="280p")
+    status.configure(justify="center")
+    status.pack(pady=(0, "8p"))
+
     events = queue.SimpleQueue()
     capture = HotkeyCapture()
     candidate = None
-    armed = not smoke
+    armed = False
     hook = None
 
     @callback_type
     def on_key(code, message, data):
-        if code >= 0 and armed:
+        if code >= 0 and armed and not smoke:
             event = ctypes.cast(data, ctypes.POINTER(KeyboardEvent)).contents
             if not event.flags & 0x10 and message in (0x100, 0x104, 0x101, 0x105):
                 vk = event.vkCode
@@ -69,22 +66,32 @@ def show_hotkey_dialog(current, save, stop_flag, *, smoke=False):
                 return 1
         return user32.CallNextHookEx(None, code, message, data)
 
-    def record_again():
-        nonlocal armed, capture, candidate
+    def record():
+        nonlocal armed, capture
         capture = HotkeyCapture()
-        candidate = None
         armed = True
-        save_button.configure(state="disabled")
-        display.set("正在等待按键…")
+        primary.configure(text="录入中…", state="disabled")
+        retry.pack_forget()
+        restore.pack_forget()
+        display.configure(text="请按下新快捷键")
+        status.configure(text="支持单键或组合键，松开后完成录入")
 
-    def default():
+    def select(key):
         nonlocal candidate, armed
-        if capture.held:
-            return
         armed = False
-        candidate = "ctrl_r"
-        display.set(hotkey_label(candidate))
-        save_button.configure(state="normal")
+        candidate = key if set(parse_hotkey(key)) != set(parse_hotkey(current)) else None
+        display.configure(text=hotkey_label(candidate) if candidate else current_label)
+        retry.pack_forget()
+        restore.pack_forget()
+        if candidate:
+            status.configure(text=f"保存后    {current_label}  →  {hotkey_label(key)}")
+            retry.pack(side="left")
+            primary.configure(text="保存", state="normal", command=commit)
+        else:
+            status.configure(text="当前快捷键（默认）" if current == "ctrl_r" else "当前快捷键")
+            if current != "ctrl_r":
+                restore.pack(side="left")
+            primary.configure(text="更改快捷键", state="normal", command=record)
 
     def commit():
         if candidate:
@@ -96,25 +103,34 @@ def show_hotkey_dialog(current, save, stop_flag, *, smoke=False):
             root.destroy()
 
     def tick():
-        nonlocal candidate, armed
         if stop_flag.is_set():
             root.destroy()
             return
         while not events.empty():
             vk, down = events.get()
+            if not armed or (down and vk in capture.held):
+                continue
             result = capture.feed(vk, down)
             if result:
-                candidate = result
-                armed = False
-                display.set(hotkey_label(result))
-                save_button.configure(state="normal")
+                select(result)
+            elif down:
+                display.configure(text=hotkey_label(encode_hotkey(capture.chord)))
+                status.configure(text="松开所有按键完成录入")
         root.after(20, tick)
 
-    ttk.Button(buttons, text="重新录入", command=record_again).pack(side="left")
-    ttk.Button(buttons, text="恢复右 Ctrl", command=default).pack(side="left", padx=8)
-    ttk.Button(buttons, text="取消", command=root.destroy).pack(side="right")
-    save_button = ttk.Button(buttons, text="保存", command=commit, state="disabled")
-    save_button.pack(side="right", padx=8)
+    retry = ttk.Button(buttons, text="重新录入", style="Link.TButton", command=record)
+    restore = ttk.Button(buttons, text="恢复右 Ctrl", style="Link.TButton",
+                         command=lambda: select("ctrl_r"))
+    primary = save_controls(buttons, commit)
+    select(current)
+
+    def stop_recording(event):
+        if event.widget == root and armed:
+            select(candidate or current)
+
+    root.bind("<FocusOut>", stop_recording)
+    root.update_idletasks()
+    root.minsize(max(root.winfo_pixels("322p"), root.winfo_reqwidth()), root.winfo_reqheight())
     try:
         hook = user32.SetWindowsHookExW(13, on_key, kernel32.GetModuleHandleW(None), 0)
         if not hook:
@@ -122,9 +138,11 @@ def show_hotkey_dialog(current, save, stop_flag, *, smoke=False):
         if smoke:
             # Exercise Tcl/Tk, native hook installation, controls and save path
             # in frozen builds without intercepting the user's keyboard.
-            root.after(50, default)
+            root.after(50, restore.invoke)
             root.after(100, commit)
-        root.after(20, tick)
+        else:
+            root.deiconify()
+            root.after(20, tick)
         root.mainloop()
     finally:
         if hook:

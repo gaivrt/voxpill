@@ -656,7 +656,8 @@ if __name__ == "__main__":
         raise SystemExit(0 if saved else 2)
     if sys.argv[1:] == ["--smoke-hotkey-settings"]:
         saved = []
-        show_hotkey_dialog("ctrl_r", saved.append, threading.Event(), smoke=True)
+        initial = "f8" if sys.platform == "win32" else "ctrl_r"
+        show_hotkey_dialog(initial, saved.append, threading.Event(), smoke=True)
         raise SystemExit(0 if saved == ["ctrl_r"] else 1)
     if sys.argv[1:] == ["--smoke-acoustic-gate"]:
         raise SystemExit(0 if packaged_activity_smoke() else 1)

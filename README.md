@@ -10,23 +10,23 @@
 
 ## 下载与安装
 
-**[点这里下载 Windows 安装包（推荐）](https://github.com/gaivrt/voxpill/releases/download/v1.4.1/VoxPill-1.4.1-setup.exe)** · 适用于 64 位 Windows 10 / 11，约 150 MB
+**[点这里下载 Windows 安装包（推荐）](https://github.com/gaivrt/voxpill/releases/download/v1.4.2/VoxPill-1.4.2-setup.exe)** · 适用于 64 位 Windows 10 / 11，约 150 MB
 
-1. **安装**　下载完成后，打开电脑的「下载」文件夹，双击 `VoxPill-1.4.1-setup.exe`，按提示安装。安装包里已经带了语音识别模型，不用装 Python，也不用敲命令。
+1. **安装**　下载完成后，打开电脑的「下载」文件夹，双击 `VoxPill-1.4.2-setup.exe`，按提示安装。安装包里已经带了语音识别模型，不用装 Python，也不用敲命令。
 2. **启动**　安装最后一步，勾选「启动 VoxPill」，点击「完成」。如果没勾选，也可以从「开始」菜单里搜索并打开 **VoxPill**。
 3. **试一句**　打开记事本，点一下空白处，按住键盘**右边的 Ctrl 键**说「今天天气真好」，松开手，文字就会出现在记事本里。用在聊天框里时，默认不会自动发送。
 
-不想安装？可以[下载 Windows 免安装版](https://github.com/gaivrt/voxpill/releases/download/v1.4.1/VoxPill-1.4.1-portable.zip)，右键点击压缩包，选择「全部解压」，再打开解压后的文件夹，双击 `VoxPill.exe`。
+不想安装？可以[下载 Windows 免安装版](https://github.com/gaivrt/voxpill/releases/download/v1.4.2/VoxPill-1.4.2-portable.zip)，右键点击压缩包，选择「全部解压」，再打开解压后的文件夹，双击 `VoxPill.exe`。
 
 <details>
 <summary>用的是 Mac 或 Linux？点这里下载预览版</summary>
 
-- **Mac**　点击屏幕左上角的苹果菜单，选择「关于本机」。如果显示 Apple M 系列芯片，请[下载 Apple 芯片版](https://github.com/gaivrt/voxpill/releases/download/v1.4.1/VoxPill-1.4.1-darwin-arm64.zip)（macOS 14 及以上）。如果显示 Intel 处理器，请[下载 Intel 版](https://github.com/gaivrt/voxpill/releases/download/v1.4.1/VoxPill-1.4.1-darwin-x86_64.zip)（macOS 15 及以上）。解压后把 VoxPill 拖进「应用程序」，首次使用时按提示授予麦克风和辅助功能权限。
-- **Linux**　[下载 Linux x86_64 版](https://github.com/gaivrt/voxpill/releases/download/v1.4.1/VoxPill-1.4.1-linux-x86_64.tar.gz)（仅支持 X11）。按下方 [Quick start](#quick-start) 安装依赖，解压后运行 `./VoxPill/VoxPill`。
+- **Mac**　点击屏幕左上角的苹果菜单，选择「关于本机」。如果显示 Apple M 系列芯片，请[下载 Apple 芯片版](https://github.com/gaivrt/voxpill/releases/download/v1.4.2/VoxPill-1.4.2-darwin-arm64.zip)（macOS 14 及以上）。如果显示 Intel 处理器，请[下载 Intel 版](https://github.com/gaivrt/voxpill/releases/download/v1.4.2/VoxPill-1.4.2-darwin-x86_64.zip)（macOS 15 及以上）。解压后把 VoxPill 拖进「应用程序」，首次使用时按提示授予麦克风和辅助功能权限。
+- **Linux**　[下载 Linux x86_64 版](https://github.com/gaivrt/voxpill/releases/download/v1.4.2/VoxPill-1.4.2-linux-x86_64.tar.gz)（仅支持 X11）。按下方 [Quick start](#quick-start) 安装依赖，解压后运行 `./VoxPill/VoxPill`。
 
 </details>
 
-当前版本 v1.4.1 尚未签名，安装时系统可能会提示无法验证发布者。[查看版本说明和校验文件](https://github.com/gaivrt/voxpill/releases/tag/v1.4.1)
+当前版本 v1.4.2 尚未签名，安装时系统可能会提示无法验证发布者。[查看版本说明和校验文件](https://github.com/gaivrt/voxpill/releases/tag/v1.4.2)
 
 > 感谢您的下载与使用，您的支持与信任就是我更新维护这个软件的最大支持。
 >
@@ -62,7 +62,7 @@ preview without stealing focus.
 
 ## Quick start
 
-### macOS / Linux preview (1.4.1)
+### macOS / Linux preview (1.4.2)
 
 Download the matching archive from [GitHub Releases](https://github.com/gaivrt/voxpill/releases).
 macOS builds target Apple Silicon (macOS 14+) and Intel (macOS 15+); Linux builds target x86_64, glibc 2.35+ and X11.
@@ -162,7 +162,7 @@ modifier pulses emitted by some mouse drivers.
 
 ### Personal hotwords · 自定义识别热词
 
-右键托盘图标 → **设置识别热词…**，每行输入一个词，点击 **保存**。例如
+右键托盘图标 → **设置识别热词…**，在「正确写法」中填写想输入的词。点击「＋ 添加热词」或按回车新增一行，也可直接粘贴多行。最后点击 **保存**。
 
 ```text
 陈雨馨
@@ -173,11 +173,11 @@ VoxPill
 热词会提高预览和最终输入中这些写法的识别概率，仍可能听错。支持模型词表内的汉字、
 英文字母和空格。英文请按希望的大小写填写。清空并保存即可恢复默认速度。
 
-可选纠错格式为 `正确词 = 错写一, 错写二`。例如 `陈雨馨 = 陈雨欣` 会在预览和最终输入中自动替换匹配的文字。
+如需自动纠错，在「常被识别成」中填写误写，多个写法用逗号分隔。例如左侧填「陈雨馨」，右侧填「陈雨欣」，预览和最终输入都会将「陈雨欣」改为「陈雨馨」。原有词表仍使用 `正确词 = 错写一, 错写二` 格式。
 普通词也有其他含义时，可将等号两侧都写成完整短语，缩小替换范围。
 给错写加双引号可限制为单独说时才纠正。例如 `陈雨馨 = "陈雨欣"` 会保留句子中的“陈雨欣”。
 
-Optional corrections use `preferred phrase = alternative, another alternative`.
+Enter the preferred phrase in the first column and optional misrecognitions in the second, separated by commas. The file still uses `preferred phrase = alternative, another alternative`.
 Only the left side guides recognition. The listed alternatives are replaced in
 both preview and final text, ignoring English case and respecting English word boundaries.
 Double-quote an alternative to match only the whole utterance, ignoring trailing punctuation.
@@ -198,14 +198,14 @@ missing file keeps the original fast decoder.
 
 ### Hotkey · 快捷键
 
-Right-click the VoxPill tray icon → **设置快捷键…**, press a key or combination,
+Right-click the VoxPill tray icon → **设置快捷键…**. On Windows, click **更改快捷键**, press a key or combination,
 release all keys, then click **保存**. Use **重新录入** to try again or **恢复右 Ctrl**
 to restore the default. The selection is saved and takes effect without restarting,
 after any current recording ends and the keys are released. Recording is paused
 while settings are open. Windows-reserved security shortcuts cannot be captured;
 bindings may still trigger shortcuts in other apps during normal use.
 
-中文：右键托盘图标 → **设置快捷键…**，直接按下想绑定的键或组合键，全部松开后点击 **保存**。
+中文：右键托盘图标 → **设置快捷键…**。在 Windows 上点击 **更改快捷键**，按下想绑定的键或组合键，全部松开后确认新旧按键，再点击 **保存**。
 默认仍为右 Ctrl；支持重新录入、恢复默认和取消，设置会自动记住。
 
 ### Other settings
@@ -262,9 +262,9 @@ Download the models, then run:
 
 The release build creates:
 
-- `dist\release\VoxPill-1.4.1-portable.zip` — unzip and launch
+- `dist\release\VoxPill-1.4.2-portable.zip` — unzip and launch
   `VoxPill.exe`; no Python or `uv` is required.
-- `dist\release\VoxPill-1.4.1-setup.exe` — per-user installer with a Start
+- `dist\release\VoxPill-1.4.2-setup.exe` — per-user installer with a Start
   Menu entry, Windows Search discovery, uninstall support, and an optional
   login-start shortcut (enabled by default).
 - `dist\release\SHA256SUMS.txt` — hashes for release verification.
