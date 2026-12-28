@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoxPill 官网 · 离线中英文语音输入法下载</title>
+<meta name="description" content="按住右 Ctrl 说话，松开就能在聊天框、文档和浏览器里输入中英文。VoxPill 在电脑本地识别语音，支持 Windows，提供 macOS 和 Linux 预览版。">
+<link rel="canonical" href="https://gaivrt.com/voxpill/">
+<link rel="alternate" hreflang="zh-Hans" href="https://gaivrt.com/voxpill/">
+<link rel="alternate" hreflang="en" href="https://gaivrt.com/voxpill/en/">
+<link rel="alternate" hreflang="x-default" href="https://gaivrt.com/voxpill/">
+<meta property="og:title" content="VoxPill 官网 · 离线中英文语音输入法下载">
+<meta property="og:description" content="按住右 Ctrl 说话，松开就能在聊天框、文档和浏览器里输入中英文。VoxPill 在电脑本地识别语音，支持 Windows，提供 macOS 和 Linux 预览版。">
+<meta property="og:url" content="https://gaivrt.com/voxpill/">
+<meta property="og:type" content="website">
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./voice.js"></script>
+</head>
+<body id="top">
+<header><a class="brand" href="#top"><img width="35" height="35" alt="" src="./icon.svg">VoxPill</a>
+
+<nav><a href="#downloads">下载</a><a href="#faq">常见问题</a><a class="lang" href="en/index.html" lang="en"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.8" ry="8.5"/><path d="M1 10h18"/></svg>English</a>
+</nav></header>
+<main>
+<section class="hero">
+<div class="stage">
+<img class="mic" src="./mic.svg" alt="">
+<div class="capsule" hidden>
+<i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i>
+<span></span>
+</div>
+<output hidden></output>
+</div>
+<h1>最快、最准确的免费<br>离线语音转文字应用</h1>
+<p>没有杂七杂八的功能，纯粹的语音转文字应用。</p>
+<div class="actions">
+<a class="primary" href="https://github.com/gaivrt/voxpill/releases/download/v1.4.2/VoxPill-1.4.2-setup.exe"><svg width="17" height="17" viewBox="0 0 17 17" fill="currentColor"><path d="M0 2l7-1v7H0zm8-1L17 0v8H8zM0 9h7v7l-7-1zm8 0h9v8l-9-1z"/></svg>下载 Windows 版</a>
+<button id="try" hidden><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>在线试用</span></button>
+</div>
+<a class="more" href="#downloads">其他版本 ↓</a>
+<div id="demo" hidden>
+<p role="status"></p>
+<progress hidden max="100" aria-label="VoxPill"></progress>
+<button id="copy" hidden>复制文字</button>
+</div>
+</section>
+<section class="list" id="downloads"><h2>下载 VoxPill</h2>
+<p>v1.4.2 · 内含识别模型，安装后可离线使用</p>
+<details><summary>Windows 10 / 11 · 64-bit</summary><p>双击安装包（约 150 MB），按提示安装并启动。免安装版请先全部解压，再打开 VoxPill.exe。</p><a class="link" href="https://github.com/gaivrt/voxpill/releases/download/v1.4.2/VoxPill-1.4.2-setup.exe">安装包 ↓</a><a class="link" href="https://github.com/gaivrt/voxpill/releases/download/v1.4.2/VoxPill-1.4.2-portable.zip">免安装版 ↓</a></details>
+<details><summary>macOS · 预览版</summary><p>在「关于本机」查看芯片。解压后拖进「应用程序」。预览版未经签名和公证，需授予麦克风与辅助功能权限，按提示允许输入监控后重启应用。</p><a class="link" href="https://github.com/gaivrt/voxpill/releases/download/v1.4.2/VoxPill-1.4.2-darwin-arm64.zip">Apple Silicon · macOS 14+ ↓</a><a class="link" href="https://github.com/gaivrt/voxpill/releases/download/v1.4.2/VoxPill-1.4.2-darwin-x86_64.zip">Intel · macOS 15+ ↓</a></details>
+<details><summary>Linux · 预览版</summary><p>需要 X11 和 glibc 2.35 或更高版本，暂不支持 Wayland。安装 libportaudio2、python3-tk 和 xclip，解压后运行 ./VoxPill/VoxPill。</p><a class="link" href="https://github.com/gaivrt/voxpill/releases/download/v1.4.2/VoxPill-1.4.2-linux-x86_64.tar.gz">Linux x86_64 ↓</a></details>
+</section>
+<section class="list" id="faq"><h2>常见问题</h2>
+<details><summary>断网也能用吗？</summary><p>可以。语音识别在电脑的 CPU 上完成，录音不会上传，也不需要独立显卡。</p></details>
+<details><summary>可以换快捷键吗？</summary><p>可以。在 Windows 右键点击托盘图标，选择「设置快捷键」，按下新按键或组合键，松开后保存。</p></details>
+<details><summary>人名和专业词汇总是识别错怎么办？</summary><p>把常用的人名、项目名和术语加入个人热词，帮助 VoxPill 在预览和最终输入时识别它们。</p></details>
+</section>
+</main>
+<footer><a class="brand" href="#top"><img width="35" height="35" alt="" src="./icon.svg">VoxPill</a><a href="https://github.com/gaivrt/voxpill/issues">问题反馈 ↗</a></footer>
+</body></html>
