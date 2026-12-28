@@ -12,6 +12,7 @@ if (!/^v\d+\.\d+\.\d+$/.test(tag) || release.draft || release.prerelease !== fal
   throw Error('Expected a published stable VoxPill release')
 }
 const base = 'https://github.com/'+repo+'/releases/download/'+tag+'/'
+const downloadBase = 'https://gaivrt.com/voxpill/download/'
 const assets = new Map()
 for (const suffix of ['setup.exe','portable.zip','darwin-arm64.zip','darwin-x86_64.zip','linux-x86_64.tar.gz']) {
   const name = 'VoxPill-'+tag.slice(1)+'-'+suffix
@@ -22,14 +23,14 @@ for (const suffix of ['setup.exe','portable.zip','darwin-arm64.zip','darwin-x86_
 const pages = ['website/index.html','website/en/index.html'].map(path=>{
   const found = new Set()
   const html = fs.readFileSync(path,'utf8')
-    .replace(/https:\/\/github\.com\/gaivrt\/voxpill\/releases\/download\/v[\d.]+\/VoxPill-[\d.]+-([^"]+)/g, (_, suffix)=>{
+    .replace(/https:\/\/gaivrt\.com\/voxpill\/download\/VoxPill-[\d.]+-([^"]+)/g, (_, suffix)=>{
       found.add(suffix)
-      return base + assets.get(suffix).name
+      return downloadBase + assets.get(suffix).name
     })
     .replace(/<p>v[\d.]+ · /,'<p>'+tag+' · ')
     .replace(/\d+ MB/,Math.round(assets.get('setup.exe').size/1048576)+' MB')
   if (found.size !== assets.size || !html.includes('<p>'+tag+' · ') ||
-      !html.includes('class="primary" href="'+base+assets.get('setup.exe').name+'"')) {
+      !html.includes('class="primary" href="'+downloadBase+assets.get('setup.exe').name+'"')) {
     throw Error('Incomplete download links in '+path)
   }
   return {path,html}
