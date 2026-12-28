@@ -12,6 +12,9 @@ datas = [
 ]
 binaries = []
 hiddenimports = []
+if sys.platform.startswith('linux'):
+    # Pillow's native ImageTk bridge imports this at runtime on Linux.
+    hiddenimports.append('PIL._tkinter_finder')
 if sys.platform != 'win32':
     backend = 'darwin' if sys.platform == 'darwin' else 'xorg'
     hiddenimports += [f'pynput.{part}._{backend}' for part in ('keyboard', 'mouse', '_util')]
